@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "535660966959",
+    "project_id": "pdsnotification-55b6a",
+    "storage_bucket": "pdsnotification-55b6a.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:535660966959:android:eb156aa4ea9598406002da",
+        "android_client_info": {
+          "package_name": "com.example.pds_app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDte1XPk9wn_SfnRMNRLzEGwiGN2VfWizI"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
