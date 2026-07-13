@@ -110,6 +110,26 @@ class AuthRepository {
     await wipeLocalSession();
   }
 
+  /// POST /v1/m/session/change-password — change the caller's own password.
+  Future<void> changePassword({
+    required String oldPassword,
+    required String newPassword,
+    required String confirmNewPassword,
+  }) async {
+    try {
+      await _api.dio.post(
+        _api.m('/session/change-password'),
+        data: {
+          'oldPassword': oldPassword,
+          'newPassword': newPassword,
+          'confirmNewPassword': confirmNewPassword,
+        },
+      );
+    } on DioException catch (e) {
+      throw mapDioError(e);
+    }
+  }
+
   /// Clears everything user/tenant-scoped. Keeps device-scoped identity:
   /// the persistent device id (server device-binding) and the cached SIM
   /// number.

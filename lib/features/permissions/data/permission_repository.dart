@@ -13,8 +13,9 @@ class PermissionRepository {
   /// GET /v1/w/role-configs/my-permissions — the caller's resolved profile.
   Future<PermissionProfile> fetchMyPermissions() async {
     try {
-      final response =
-          await _api.dio.get(_api.w('/role-configs/my-permissions'));
+      final response = await _api.dio.get(
+        _api.w('/role-configs/my-permissions'),
+      );
       final data = response.data;
       if (data is! Map<String, dynamic>) {
         throw DioException(
@@ -24,6 +25,7 @@ class PermissionRepository {
         );
       }
       return PermissionProfile.fromJson(data);
+      print('PermissionRepository.fetchMyPermissions: $data');
     } on DioException catch (e) {
       throw mapDioError(e);
     }

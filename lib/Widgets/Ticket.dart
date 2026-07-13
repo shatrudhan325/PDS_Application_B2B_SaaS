@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:pds_app/core/theme/pds_tokens.dart';
 import 'package:get/get.dart';
 
 // Controller using Getx for state and responsiveness helpers
@@ -94,7 +95,7 @@ class CreateTicketPage extends StatelessWidget {
     final r = R(context);
 
     return Scaffold(
-      backgroundColor: Colors.grey[100],
+      backgroundColor: PdsColors.muted,
       appBar: AppBar(
         title: const Text('Create Ticket'),
         centerTitle: true,
@@ -393,7 +394,7 @@ class CreateTicketPage extends StatelessWidget {
               ),
             ],
           ),
-          const Divider(color: Colors.grey),
+          const Divider(color: PdsColors.mutedForeground),
           ...children,
         ],
       ),
@@ -466,7 +467,7 @@ class CreateTicketPage extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: Colors.grey[50],
+        color: PdsColors.muted,
         borderRadius: BorderRadius.circular(8),
         border: Border.all(color: Colors.grey.withOpacity(0.3)),
       ),

@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:pds_app/core/ui/ui.dart';
 
 import '../bloc/auth_bloc.dart';
+import 'change_password_page.dart';
 
 /// Bloc-driven login. Navigation is entirely the router's job: when the
 /// AuthBloc emits AuthAuthenticated the redirect guard leaves this screen
@@ -119,7 +120,24 @@ class _LoginPageState extends State<LoginPage> {
                               ),
                             ),
                           ),
-                          const SizedBox(height: PdsSpacing.xl),
+                          const SizedBox(height: PdsSpacing.sm),
+                          Align(
+                            alignment: Alignment.centerRight,
+                            child: PdsButton(
+                              label: 'Forgot Password?',
+                              variant: PdsButtonVariant.link,
+                              size: PdsButtonSize.sm,
+                              onPressed: loading
+                                  ? null
+                                  : () => Navigator.of(context).push(
+                                        MaterialPageRoute(
+                                          builder: (_) =>
+                                              const ChangePasswordPage(),
+                                        ),
+                                      ),
+                            ),
+                          ),
+                          const SizedBox(height: PdsSpacing.md),
                           PdsButton(
                             label: 'Sign In',
                             size: PdsButtonSize.lg,

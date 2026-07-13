@@ -2,8 +2,17 @@ import 'package:flutter/material.dart';
 
 import '../theme/pds_tokens.dart';
 
-/// shadcn button variants.
-enum PdsButtonVariant { primary, secondary, outline, ghost, destructive, link }
+/// shadcn button variants. [outlineDestructive] is the bordered red
+/// secondary-danger action (e.g. Reject next to a primary Approve).
+enum PdsButtonVariant {
+  primary,
+  secondary,
+  outline,
+  outlineDestructive,
+  ghost,
+  destructive,
+  link,
+}
 
 enum PdsButtonSize { sm, md, lg }
 
@@ -67,6 +76,11 @@ class PdsButton extends StatelessWidget {
           Colors.transparent,
           PdsColors.foreground,
           const BorderSide(color: PdsColors.border)
+        ),
+      PdsButtonVariant.outlineDestructive => (
+          Colors.transparent,
+          PdsColors.destructive,
+          const BorderSide(color: PdsColors.destructive)
         ),
       PdsButtonVariant.ghost => (
           Colors.transparent,

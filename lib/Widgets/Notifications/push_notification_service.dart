@@ -5,12 +5,12 @@ import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:get/get.dart';
 import 'package:pds_app/core/apiConfig/config.dart';
 import 'package:pds_app/features/authentication/services/dio_client.dart';
-import 'package:pds_app/Widgets/Leave_Screen&Login/Leave_Approval_Screen.dart';
-import 'package:pds_app/Widgets/Leave_Screen&Login/Leave_Status.dart';
+import 'package:pds_app/features/leave/presentation/leave_approval_page.dart';
+import 'package:pds_app/features/leave/presentation/my_leaves_page.dart';
+import 'package:pds_app/features/notifications/bloc/unread_count_cubit.dart';
+import 'package:pds_app/features/notifications/presentation/notifications_page.dart';
 
 import 'local_notification_service.dart';
-import 'notification_controller.dart';
-import 'notification_screen.dart';
 
 /// Must be a top-level function so the background isolate can invoke it.
 @pragma('vm:entry-point')
@@ -62,9 +62,7 @@ class PushNotificationService {
       // A push arrived while the app is open: show a banner and update
       // the bell badge.
       LocalNotificationService.instance.showFromMessage(message);
-      if (Get.isRegistered<NotificationController>()) {
-        Get.find<NotificationController>().refreshUnreadCount();
-      }
+      UnreadCountCubit.instance?.refresh();
     });
 
     _openedAppSub?.cancel();
@@ -85,14 +83,14 @@ class PushNotificationService {
       final type = (data['type'] ?? '').toString().toUpperCase();
       if (type.contains('APPROVED') || type.contains('REJECTED')) {
         // Decision about MY leave — show my own leave history.
-        Get.to(() => MyLeavesScreen());
+        Get.to(() => MyLeavesPage());
       } else {
         // A leave request I should review — open approvals on that request.
         final refId = int.tryParse('${data['referenceId']}');
-        Get.to(() => LeaveApprovalScreen(highlightLeaveId: refId));
+        Get.to(() => LeaveApprovalPage(highlightLeaveId: refId));
       }
     } else {
-      Get.to(() => NotificationScreen());
+      Get.to(() => const NotificationsPage());
     }
   }
 

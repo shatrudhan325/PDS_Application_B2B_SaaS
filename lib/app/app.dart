@@ -43,28 +43,32 @@ class _AppState extends State<App> with WidgetsBindingObserver {
   @override
   Widget build(BuildContext context) {
     final deps = widget.deps;
-    return MultiBlocProvider(
-      providers: [
-        BlocProvider.value(value: deps.authBloc),
-        BlocProvider.value(value: deps.permissionsCubit),
-      ],
-      child: BlocListener<AuthBloc, AuthState>(
-        listener: (context, state) {
-          // Session lifecycle side effects live here, not in screens:
-          if (state is AuthAuthenticated) {
-            deps.permissionsCubit.load(force: true);
-            // Fire-and-forget: needs the Bearer token saved by login; the
-            // Android 13+ notification dialog appears over the dashboard.
-            unawaited(PushNotificationService.instance.registerDevice());
-          } else if (state is AuthUnauthenticated) {
-            deps.permissionsCubit.clear();
-          }
-        },
-        child: MaterialApp.router(
-          debugShowCheckedModeBanner: false,
-          title: 'PDS App',
-          theme: PdsTheme.light,
-          routerConfig: deps.router,
+    return RepositoryProvider.value(
+      value: deps.apiClient,
+      child: MultiBlocProvider(
+        providers: [
+          BlocProvider.value(value: deps.authBloc),
+          BlocProvider.value(value: deps.permissionsCubit),
+          BlocProvider.value(value: deps.unreadCountCubit),
+        ],
+        child: BlocListener<AuthBloc, AuthState>(
+          listener: (context, state) {
+            // Session lifecycle side effects live here, not in screens:
+            if (state is AuthAuthenticated) {
+              deps.permissionsCubit.load(force: true);
+              // Fire-and-forget: needs the Bearer token saved by login; the
+              // Android 13+ notification dialog appears over the dashboard.
+              unawaited(PushNotificationService.instance.registerDevice());
+            } else if (state is AuthUnauthenticated) {
+              deps.permissionsCubit.clear();
+            }
+          },
+          child: MaterialApp.router(
+            debugShowCheckedModeBanner: false,
+            title: 'PDS App',
+            theme: PdsTheme.light,
+            routerConfig: deps.router,
+          ),
         ),
       ),
     );

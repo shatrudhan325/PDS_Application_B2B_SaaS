@@ -1,3 +1,7 @@
+// UNUSED — commented out 2026-07-13, no remaining imports anywhere in the app.
+// Superseded during the GetX -> flutter_bloc re-architecture. Safe to delete;
+// kept here (disabled) for reference. See MEMORY.md / pds-app-rearchitecture notes.
+/*
 import 'package:jwt_decoder/jwt_decoder.dart';
 import 'token_store.dart';
 
@@ -91,3 +95,4 @@ class TokenDecoder {
     return decoded['mobile']?.toString() ?? decoded['phone']?.toString();
   }
 }
+*/

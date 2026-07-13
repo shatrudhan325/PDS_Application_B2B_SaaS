@@ -1,3 +1,7 @@
+// UNUSED — commented out 2026-07-13, no remaining imports anywhere in the app.
+// Superseded during the GetX -> flutter_bloc re-architecture. Safe to delete;
+// kept here (disabled) for reference. See MEMORY.md / pds-app-rearchitecture notes.
+/*
 import 'package:flutter/material.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:geocoding/geocoding.dart';
@@ -182,3 +186,4 @@ class _LiveLocationWidgetState extends State<LiveLocationWidget> {
     );
   }
 }
+*/

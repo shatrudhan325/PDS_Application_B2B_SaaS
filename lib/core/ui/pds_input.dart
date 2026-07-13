@@ -20,6 +20,8 @@ class PdsInput extends StatelessWidget {
     this.suffixIcon,
     this.enabled = true,
     this.maxLines = 1,
+    this.readOnly = false,
+    this.onTap,
   });
 
   final String? label;
@@ -34,6 +36,11 @@ class PdsInput extends StatelessWidget {
   final Widget? suffixIcon;
   final bool enabled;
   final int maxLines;
+
+  /// For picker-backed fields (dates, dropdown sheets): field is not
+  /// typeable, tapping anywhere fires [onTap].
+  final bool readOnly;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -53,6 +60,8 @@ class PdsInput extends StatelessWidget {
           onFieldSubmitted: onFieldSubmitted,
           enabled: enabled,
           maxLines: maxLines,
+          readOnly: readOnly,
+          onTap: onTap,
           style: PdsType.body,
           decoration: InputDecoration(
             hintText: hint,

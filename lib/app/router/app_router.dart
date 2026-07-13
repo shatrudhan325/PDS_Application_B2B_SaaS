@@ -5,23 +5,23 @@ import 'package:go_router/go_router.dart';
 
 // Legacy screens re-slotted behind routes — each gets replaced in place
 // as its feature migrates to Bloc (route-level swap, zero-risk cutover).
-import 'package:pds_app/Widgets/Attandence/Attandence_History/AttandencePastRecord.dart';
-import 'package:pds_app/Widgets/Attandence/Attandence_Page/Attandence_UI.dart';
-import 'package:pds_app/Widgets/Leave_Screen&Login/Leave_Approval_Screen.dart';
-import 'package:pds_app/Widgets/Leave_Screen&Login/Leave_Request_Screen.dart';
-import 'package:pds_app/Widgets/Leave_Screen&Login/Leave_Status.dart';
-import 'package:pds_app/Widgets/Notifications/notification_screen.dart';
+import 'package:pds_app/features/attendance/presentation/attendance_history_page.dart';
+import 'package:pds_app/features/attendance/presentation/attendance_tracking_page.dart';
+import 'package:pds_app/features/leave/presentation/leave_request_page.dart';
+import 'package:pds_app/features/leave/presentation/my_leaves_page.dart';
+import 'package:pds_app/features/notifications/presentation/notifications_page.dart';
 import 'package:pds_app/Widgets/Ticket.dart';
-import 'package:pds_app/Widgets/dashbordview/Dashboard_Page/Dashboard_Screen.dart';
-import 'package:pds_app/Widgets/user%20profile/profile_c.dart';
+import 'package:pds_app/features/dashboard/presentation/dashboard_page.dart';
+import 'package:pds_app/features/profile/presentation/profile_page.dart';
 import 'package:pds_app/features/Location_Get&Finde_Mock/map_view.dart';
 import 'package:pds_app/features/QR/Scannerdart.dart';
-import 'package:pds_app/features/Tag%20Location/Tag_Location_Logic.dart';
+import 'package:pds_app/features/attendance/presentation/tag_location_page.dart';
 
 import 'package:pds_app/features/auth/bloc/auth_bloc.dart';
 import 'package:pds_app/features/auth/presentation/forbidden_page.dart';
 import 'package:pds_app/features/auth/presentation/login_page.dart';
 import 'package:pds_app/features/auth/presentation/splash_page.dart';
+import 'package:pds_app/features/leave/presentation/leave_approval_page.dart';
 import 'package:pds_app/features/permissions/cubit/permissions_cubit.dart';
 
 import '../navigation/destination_registry.dart';
@@ -79,15 +79,15 @@ GoRouter buildRouter({
       ),
       GoRoute(
         path: RoutePaths.dashboard,
-        builder: (_, _) => const Dashboard_Screen(),
+        builder: (_, _) => const DashboardPage(),
       ),
       GoRoute(
         path: RoutePaths.attendance,
-        builder: (_, _) => const AttendanceTrackingScreen(),
+        builder: (_, _) => const AttendanceTrackingPage(),
       ),
       GoRoute(
         path: RoutePaths.attendanceHistory,
-        builder: (_, _) => const PastRecordsScreen(),
+        builder: (_, _) => const AttendanceHistoryPage(),
       ),
       GoRoute(
         path: RoutePaths.tagLocation,
@@ -99,15 +99,18 @@ GoRouter buildRouter({
       ),
       GoRoute(
         path: RoutePaths.leaveStatus,
-        builder: (_, _) => MyLeavesScreen(),
+        builder: (_, _) => MyLeavesPage(),
       ),
       GoRoute(
         path: RoutePaths.leaveApprovals,
-        builder: (_, _) => LeaveApprovalScreen(),
+        builder: (_, state) => LeaveApprovalPage(
+          highlightLeaveId:
+              int.tryParse(state.uri.queryParameters['highlight'] ?? ''),
+        ),
       ),
       GoRoute(
         path: RoutePaths.notifications,
-        builder: (_, _) => NotificationScreen(),
+        builder: (_, _) => const NotificationsPage(),
       ),
       GoRoute(
         path: RoutePaths.qrScanner,
@@ -123,7 +126,7 @@ GoRouter buildRouter({
       ),
       GoRoute(
         path: RoutePaths.profile,
-        builder: (_, _) => ProfileScreen(),
+        builder: (_, _) => const ProfilePage(),
       ),
     ],
   );

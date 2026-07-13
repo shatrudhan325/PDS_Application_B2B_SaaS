@@ -5,6 +5,8 @@ import 'package:pds_app/core/device/device_identity.dart';
 import 'package:pds_app/core/network/api_client.dart';
 import 'package:pds_app/features/auth/bloc/auth_bloc.dart';
 import 'package:pds_app/features/auth/data/auth_repository.dart';
+import 'package:pds_app/features/notifications/bloc/unread_count_cubit.dart';
+import 'package:pds_app/features/notifications/data/notification_repository.dart';
 import 'package:pds_app/features/permissions/cubit/permissions_cubit.dart';
 import 'package:pds_app/features/permissions/data/permission_repository.dart';
 
@@ -18,6 +20,7 @@ class AppDependencies {
     required this.authRepository,
     required this.authBloc,
     required this.permissionsCubit,
+    required this.unreadCountCubit,
     required this.router,
   });
 
@@ -25,6 +28,7 @@ class AppDependencies {
   final AuthRepository authRepository;
   final AuthBloc authBloc;
   final PermissionsCubit permissionsCubit;
+  final UnreadCountCubit unreadCountCubit;
   final GoRouter router;
 
   factory AppDependencies.create() {
@@ -43,6 +47,9 @@ class AppDependencies {
     final permissionsCubit =
         PermissionsCubit(PermissionRepository(apiClient));
 
+    final unreadCountCubit =
+        UnreadCountCubit(NotificationRepository(apiClient));
+
     final router = buildRouter(auth: authBloc, permissions: permissionsCubit);
 
     return AppDependencies._(
@@ -50,6 +57,7 @@ class AppDependencies {
       authRepository: authRepository,
       authBloc: authBloc,
       permissionsCubit: permissionsCubit,
+      unreadCountCubit: unreadCountCubit,
       router: router,
     );
   }

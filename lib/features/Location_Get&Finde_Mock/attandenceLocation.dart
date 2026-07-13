@@ -3,7 +3,7 @@ import 'package:get/get.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:geocoding/geocoding.dart';
 // import 'package:pds_app/Widgets/Attandence/AttandanceView.dart';
-import 'package:pds_app/features/Tag%20Location/Tag_Location_Logic.dart';
+import 'package:pds_app/features/attendance/models/attendance_location_data.dart';
 
 class LiveLocationWidgets extends StatefulWidget {
   final void Function(AttendanceLocationData) onLocationUpdate;

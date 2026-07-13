@@ -1,3 +1,7 @@
+// UNUSED — commented out 2026-07-13, no remaining imports anywhere in the app.
+// Superseded during the GetX -> flutter_bloc re-architecture. Safe to delete;
+// kept here (disabled) for reference. See MEMORY.md / pds-app-rearchitecture notes.
+/*
 import 'dart:async';
 import 'dart:io';
 
@@ -346,3 +350,4 @@ String? extractRole(String token) {
 //     await prefs.remove('sim_phone_number');
 //   }
 // }
+*/
