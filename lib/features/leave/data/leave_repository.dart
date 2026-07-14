@@ -21,6 +21,7 @@ class LeaveRepository {
         options: authzOptions(),
       );
       final data = response.data;
+      print('getAllLeaves response data: $data');
       final list = data is List ? data : const <dynamic>[];
       return list
           .whereType<Map<String, dynamic>>()
@@ -47,8 +48,8 @@ class LeaveRepository {
       final list = data is List
           ? data
           : data is Map
-              ? (data['data'] as List? ?? [data])
-              : const <dynamic>[];
+          ? (data['data'] as List? ?? [data])
+          : const <dynamic>[];
       return list
           .whereType<Map<String, dynamic>>()
           .map(LeaveRequest.fromJson)

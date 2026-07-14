@@ -88,15 +88,15 @@ class _TagLocationView extends StatelessWidget {
               children: [
                 Container(
                   padding: const EdgeInsets.all(PdsSpacing.md),
-                  decoration: const BoxDecoration(
+                  decoration: BoxDecoration(
                     color: PdsColors.accentSoft,
                     shape: BoxShape.circle,
                   ),
-                  child: const Icon(Icons.business_rounded,
+                  child: Icon(Icons.business_rounded,
                       size: 36, color: PdsColors.accent),
                 ),
                 const SizedBox(height: PdsSpacing.md),
-                const Text('Assigned Office Location', style: PdsType.h4),
+                Text('Assigned Office Location', style: PdsType.h4),
                 const Padding(
                   padding: EdgeInsets.symmetric(vertical: PdsSpacing.lg),
                   child: Divider(),

@@ -13,7 +13,7 @@ class PdsEmptyState extends StatelessWidget {
     this.message,
     this.primaryAction,
     this.secondaryAction,
-    this.iconColor = PdsColors.mutedForeground,
+    this.iconColor,
   });
 
   final IconData icon;
@@ -21,7 +21,7 @@ class PdsEmptyState extends StatelessWidget {
   final String? message;
   final PdsButton? primaryAction;
   final PdsButton? secondaryAction;
-  final Color iconColor;
+  final Color? iconColor;
 
   @override
   Widget build(BuildContext context) {
@@ -34,11 +34,11 @@ class PdsEmptyState extends StatelessWidget {
             Container(
               height: 72,
               width: 72,
-              decoration: const BoxDecoration(
+              decoration: BoxDecoration(
                 color: PdsColors.muted,
                 shape: BoxShape.circle,
               ),
-              child: Icon(icon, size: 34, color: iconColor),
+              child: Icon(icon, size: 34, color: iconColor ?? PdsColors.mutedForeground),
             ),
             const SizedBox(height: PdsSpacing.lg),
             Text(title, style: PdsType.h3, textAlign: TextAlign.center),

@@ -75,7 +75,7 @@ class QuickActionsCard extends StatelessWidget {
               ],
             ),
           ),
-          const Icon(Icons.chevron_right_rounded,
+          Icon(Icons.chevron_right_rounded,
               size: 22, color: PdsColors.mutedForeground),
         ],
       ),

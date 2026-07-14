@@ -66,11 +66,11 @@ class _SplashPageState extends State<SplashPage> {
                   },
                 ),
               )
-            : const Column(
+            : Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  CircularProgressIndicator(),
-                  SizedBox(height: PdsSpacing.lg),
+                  const CircularProgressIndicator(),
+                  const SizedBox(height: PdsSpacing.lg),
                   Text('Starting up...', style: PdsType.muted),
                 ],
               ),

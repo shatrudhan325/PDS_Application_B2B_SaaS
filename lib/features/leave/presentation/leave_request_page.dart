@@ -101,9 +101,9 @@ class _LeaveRequestViewState extends State<_LeaveRequestView> {
         listener: (context, state) {
           if (state.status == LeaveRequestStatus.submitted) {
             ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(
+              SnackBar(
                 backgroundColor: PdsColors.success,
-                content: Text('Leave submitted successfully'),
+                content: const Text('Leave submitted successfully'),
               ),
             );
           } else if (state.status == LeaveRequestStatus.failure) {
@@ -135,7 +135,7 @@ class _LeaveRequestViewState extends State<_LeaveRequestView> {
                               'Pick a type, period and reason for your leave.',
                         ),
                         const SizedBox(height: PdsSpacing.lg),
-                        const Text('Leave Type', style: PdsType.label),
+                        Text('Leave Type', style: PdsType.label),
                         const SizedBox(height: PdsSpacing.sm),
                         DropdownButtonFormField<String>(
                           initialValue: _leaveType,

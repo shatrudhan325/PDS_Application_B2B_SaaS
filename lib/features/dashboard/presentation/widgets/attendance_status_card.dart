@@ -93,7 +93,7 @@ class _StatusCardViewState extends State<_StatusCardView> {
                       color: PdsColors.muted,
                       borderRadius: PdsRadius.mdBr,
                     ),
-                    child: const Icon(Icons.access_time,
+                    child: Icon(Icons.access_time,
                         color: PdsColors.mutedForeground, size: 22),
                   ),
                   const SizedBox(width: PdsSpacing.md),

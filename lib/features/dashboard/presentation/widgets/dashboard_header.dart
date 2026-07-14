@@ -67,9 +67,9 @@ class _DashboardHeaderState extends State<DashboardHeader> {
         PdsSpacing.lg,
         PdsSpacing.xl,
       ),
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         color: PdsColors.primary,
-        borderRadius: BorderRadius.only(
+        borderRadius: const BorderRadius.only(
           bottomLeft: Radius.circular(PdsRadius.lg),
           bottomRight: Radius.circular(PdsRadius.lg),
         ),
@@ -105,7 +105,7 @@ class _DashboardHeaderState extends State<DashboardHeader> {
                               padding: const EdgeInsets.symmetric(horizontal: 4),
                               constraints:
                                   const BoxConstraints(minWidth: 16, minHeight: 16),
-                              decoration: const BoxDecoration(
+                              decoration: BoxDecoration(
                                 color: PdsColors.destructive,
                                 shape: BoxShape.circle,
                               ),
@@ -132,7 +132,7 @@ class _DashboardHeaderState extends State<DashboardHeader> {
                       backgroundColor: Colors.white,
                       child: Text(
                         name.isNotEmpty ? name[0].toUpperCase() : 'U',
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.bold,
                           color: PdsColors.primary,

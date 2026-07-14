@@ -394,7 +394,7 @@ class CreateTicketPage extends StatelessWidget {
               ),
             ],
           ),
-          const Divider(color: PdsColors.mutedForeground),
+          Divider(color: PdsColors.mutedForeground),
           ...children,
         ],
       ),

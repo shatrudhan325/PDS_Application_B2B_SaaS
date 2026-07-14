@@ -71,9 +71,9 @@ class _LoginPageState extends State<LoginPage> {
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  const Text('Welcome Back', style: PdsType.h1),
+                  Text('Welcome Back', style: PdsType.h1),
                   const SizedBox(height: PdsSpacing.sm),
-                  const Text(
+                  Text(
                     'Sign in to access your workspace',
                     style: PdsType.muted,
                   ),

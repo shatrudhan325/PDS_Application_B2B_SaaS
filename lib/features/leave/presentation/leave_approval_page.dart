@@ -193,7 +193,7 @@ class _LeaveApprovalView extends StatelessWidget {
                 ),
                 if (approving) ...[
                   const SizedBox(height: PdsSpacing.lg),
-                  const Align(
+                  Align(
                     alignment: Alignment.centerLeft,
                     child: Text('Leave type', style: PdsType.small),
                   ),

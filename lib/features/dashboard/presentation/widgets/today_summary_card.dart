@@ -55,7 +55,7 @@ class TodaySummaryCard extends StatelessWidget {
             width: 34,
             height: 34,
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: PdsColors.card,
               borderRadius: PdsRadius.smBr,
             ),
             child: Icon(icon, size: 20, color: iconColor),

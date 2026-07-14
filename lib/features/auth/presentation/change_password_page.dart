@@ -84,9 +84,9 @@ class _ChangePasswordViewState extends State<_ChangePasswordView> {
         listener: (context, state) {
           if (state.status == ChangePasswordStatus.success) {
             ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(
+              SnackBar(
                 backgroundColor: PdsColors.success,
-                content: Text('Password changed successfully'),
+                content: const Text('Password changed successfully'),
               ),
             );
             Navigator.of(context).pop();

@@ -18,6 +18,10 @@ class DashboardPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // These sections read PdsColors (a plain static getter, not Theme.of);
+    // the toggle itself is refreshed app-wide via
+    // PdsThemeController._refreshColorReads (reassembleApplication), so
+    // const-ness here no longer matters for that — see pds_theme_controller.dart.
     return Scaffold(
       drawer: const AppDrawer(),
       body: SafeArea(
@@ -26,7 +30,7 @@ class DashboardPage extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const DashboardHeader(),
+              DashboardHeader(),
               Padding(
                 padding: PdsSpacing.page,
                 child: Column(
@@ -34,23 +38,23 @@ class DashboardPage extends StatelessWidget {
                   children: [
                     _sectionTitle('My Attendance'),
                     const SizedBox(height: PdsSpacing.sm),
-                    const AttendanceStatusCard(),
+                    AttendanceStatusCard(),
                     const SizedBox(height: PdsSpacing.xl),
                     _sectionTitle('Overview'),
                     const SizedBox(height: PdsSpacing.sm),
-                    const OverviewRow(),
+                    OverviewRow(),
                     const SizedBox(height: PdsSpacing.xl),
                     _sectionTitle("Today's Summary"),
                     const SizedBox(height: PdsSpacing.sm),
-                    const TodaySummaryCard(),
+                    TodaySummaryCard(),
                     const SizedBox(height: PdsSpacing.xl),
                     _sectionTitle('Quick Actions'),
                     const SizedBox(height: PdsSpacing.sm),
-                    const QuickActionsCard(),
+                    QuickActionsCard(),
                     const SizedBox(height: PdsSpacing.xl),
                     _sectionTitle('Current Location'),
                     const SizedBox(height: PdsSpacing.sm),
-                    const FooterLocationCard(),
+                    FooterLocationCard(),
                   ],
                 ),
               ),

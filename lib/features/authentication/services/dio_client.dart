@@ -114,22 +114,26 @@ class _AuthInterceptor extends Interceptor {
 
       const refreshUrl = '${ApiConfig.baseUrl}/auth/login';
 
-      final response = await plain.post(
-        refreshUrl,
-        data: {'refreshToken': refreshToken},
-      );
+      try {
+        final response = await plain.post(
+          refreshUrl,
+          data: {'refreshToken': refreshToken},
+        );
 
-      if (response.statusCode == 200 || response.statusCode == 201) {
-        final data = response.data;
-        final newAccess = data['accessToken'] as String?;
-        final newRefresh = data['refreshToken'] as String?;
-        if (newAccess != null && newAccess.isNotEmpty) {
-          await TokenStorage.saveAccessToken(newAccess);
-          if (newRefresh != null && newRefresh.isNotEmpty) {
-            await TokenStorage.saveRefreshToken(newRefresh);
+        if (response.statusCode == 200 || response.statusCode == 201) {
+          final data = response.data;
+          final newAccess = data['accessToken'] as String?;
+          final newRefresh = data['refreshToken'] as String?;
+          if (newAccess != null && newAccess.isNotEmpty) {
+            await TokenStorage.saveAccessToken(newAccess);
+            if (newRefresh != null && newRefresh.isNotEmpty) {
+              await TokenStorage.saveRefreshToken(newRefresh);
+            }
+            return true;
           }
-          return true;
         }
+      } finally {
+        plain.close(force: true);
       }
     } catch (e) {
       print('Refresh token failed: $e');

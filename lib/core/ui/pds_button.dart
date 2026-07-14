@@ -75,12 +75,12 @@ class PdsButton extends StatelessWidget {
       PdsButtonVariant.outline => (
           Colors.transparent,
           PdsColors.foreground,
-          const BorderSide(color: PdsColors.border)
+          BorderSide(color: PdsColors.border)
         ),
       PdsButtonVariant.outlineDestructive => (
           Colors.transparent,
           PdsColors.destructive,
-          const BorderSide(color: PdsColors.destructive)
+          BorderSide(color: PdsColors.destructive)
         ),
       PdsButtonVariant.ghost => (
           Colors.transparent,

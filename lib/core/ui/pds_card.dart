@@ -10,20 +10,20 @@ class PdsCard extends StatelessWidget {
     required this.child,
     this.padding = PdsSpacing.card,
     this.onTap,
-    this.color = PdsColors.card,
+    this.color,
   });
 
   final Widget child;
   final EdgeInsetsGeometry padding;
   final VoidCallback? onTap;
-  final Color color;
+  final Color? color;
 
   @override
   Widget build(BuildContext context) {
     final card = Container(
       padding: padding,
       decoration: BoxDecoration(
-        color: color,
+        color: color ?? PdsColors.card,
         borderRadius: PdsRadius.lgBr,
         border: Border.all(color: PdsColors.border),
       ),

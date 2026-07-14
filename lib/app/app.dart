@@ -5,6 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'package:pds_app/Widgets/Notifications/push_notification_service.dart';
 import 'package:pds_app/core/theme/pds_theme.dart';
+import 'package:pds_app/core/theme/pds_theme_controller.dart';
 import 'package:pds_app/features/auth/bloc/auth_bloc.dart';
 
 import 'di.dart';
@@ -63,11 +64,16 @@ class _AppState extends State<App> with WidgetsBindingObserver {
               deps.permissionsCubit.clear();
             }
           },
-          child: MaterialApp.router(
-            debugShowCheckedModeBanner: false,
-            title: 'PDS App',
-            theme: PdsTheme.light,
-            routerConfig: deps.router,
+          child: ListenableBuilder(
+            listenable: PdsThemeController.instance,
+            builder: (context, _) => MaterialApp.router(
+              debugShowCheckedModeBanner: false,
+              title: 'PDS App',
+              theme: PdsTheme.light,
+              darkTheme: PdsTheme.dark,
+              themeMode: PdsThemeController.instance.mode,
+              routerConfig: deps.router,
+            ),
           ),
         ),
       ),

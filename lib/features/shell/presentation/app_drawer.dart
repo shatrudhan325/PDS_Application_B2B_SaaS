@@ -135,7 +135,7 @@ class AppDrawer extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const CircleAvatar(
+              CircleAvatar(
                 radius: 28,
                 backgroundColor: PdsColors.primaryForeground,
                 child: Icon(Icons.person, size: 30, color: PdsColors.primary),
@@ -143,7 +143,7 @@ class AppDrawer extends StatelessWidget {
               const SizedBox(height: PdsSpacing.md),
               Text(
                 session?.name ?? session?.username ?? '',
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.w600,
                   color: PdsColors.primaryForeground,

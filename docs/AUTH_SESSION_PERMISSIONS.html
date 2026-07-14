@@ -1,0 +1,633 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>PDS App — Auth, Session, Token &amp; Permissions</title>
+<style>
+  :root {
+    --bg: #f7f8fa;
+    --surface: #ffffff;
+    --surface-2: #f1f3f6;
+    --border: #e2e5ea;
+    --text: #1a2233;
+    --text-dim: #5b6472;
+    --primary: #1a57d8;
+    --primary-dim: #eef2fd;
+    --navy: #003060;
+    --code-bg: #0f1524;
+    --code-text: #d9e2f2;
+    --code-key: #7fb0ff;
+    --ok: #1a7f43;
+    --ok-bg: #e8f7ee;
+    --warn: #a15c00;
+    --warn-bg: #fff3e0;
+    --danger: #b3261e;
+    --danger-bg: #fdecea;
+    --shadow: 0 1px 2px rgba(20,25,40,0.06), 0 8px 24px rgba(20,25,40,0.05);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0e1220;
+      --surface: #161b2c;
+      --surface-2: #1d2338;
+      --border: #2a3150;
+      --text: #e7ebf5;
+      --text-dim: #9aa4bd;
+      --primary: #6d9bff;
+      --primary-dim: #1b2542;
+      --navy: #7fa8ff;
+      --code-bg: #0a0e1a;
+      --code-text: #cfe0ff;
+      --code-key: #8fc0ff;
+      --ok: #4fd67f;
+      --ok-bg: #10301d;
+      --warn: #f0b04a;
+      --warn-bg: #3a2a0c;
+      --danger: #ff8b82;
+      --danger-bg: #3a1512;
+      --shadow: 0 1px 2px rgba(0,0,0,0.3), 0 8px 24px rgba(0,0,0,0.35);
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #0e1220; --surface: #161b2c; --surface-2: #1d2338; --border: #2a3150;
+    --text: #e7ebf5; --text-dim: #9aa4bd; --primary: #6d9bff; --primary-dim: #1b2542;
+    --navy: #7fa8ff; --code-bg: #0a0e1a; --code-text: #cfe0ff; --code-key: #8fc0ff;
+    --ok: #4fd67f; --ok-bg: #10301d; --warn: #f0b04a; --warn-bg: #3a2a0c;
+    --danger: #ff8b82; --danger-bg: #3a1512;
+    --shadow: 0 1px 2px rgba(0,0,0,0.3), 0 8px 24px rgba(0,0,0,0.35);
+  }
+  :root[data-theme="light"] {
+    --bg: #f7f8fa; --surface: #ffffff; --surface-2: #f1f3f6; --border: #e2e5ea;
+    --text: #1a2233; --text-dim: #5b6472; --primary: #1a57d8; --primary-dim: #eef2fd;
+    --navy: #003060; --code-bg: #0f1524; --code-text: #d9e2f2; --code-key: #7fb0ff;
+    --ok: #1a7f43; --ok-bg: #e8f7ee; --warn: #a15c00; --warn-bg: #fff3e0;
+    --danger: #b3261e; --danger-bg: #fdecea;
+    --shadow: 0 1px 2px rgba(20,25,40,0.06), 0 8px 24px rgba(20,25,40,0.05);
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font: 16px/1.65 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 900px; margin: 0 auto; padding: 40px 24px 96px; }
+  a:focus-visible, button:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; border-radius: 3px; }
+  section { scroll-margin-top: 20px; }
+
+  header.hero {
+    padding: 36px 32px;
+    border-radius: 16px;
+    background: linear-gradient(135deg, var(--navy), var(--primary));
+    color: #fff;
+    box-shadow: var(--shadow);
+    margin-bottom: 32px;
+  }
+  header.hero .kicker {
+    text-transform: uppercase;
+    font-size: 12px;
+    letter-spacing: 0.12em;
+    opacity: 0.85;
+    font-weight: 600;
+  }
+  header.hero h1 { margin: 8px 0 6px; font-size: 28px; line-height: 1.25; text-wrap: balance; }
+  header.hero p { margin: 0; opacity: 0.92; max-width: 60ch; }
+  .badges { margin-top: 16px; display: flex; gap: 8px; flex-wrap: wrap; }
+  .badge {
+    font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 999px;
+    background: rgba(255,255,255,0.16); border: 1px solid rgba(255,255,255,0.3);
+  }
+
+  nav.toc {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 18px 22px;
+    margin-bottom: 32px;
+    box-shadow: var(--shadow);
+  }
+  nav.toc h2 { font-size: 13px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-dim); margin: 0 0 10px; }
+  nav.toc ol { columns: 2; column-gap: 32px; margin: 0; padding-left: 20px; }
+  nav.toc li { margin-bottom: 6px; break-inside: avoid; }
+  nav.toc a { color: var(--primary); text-decoration: none; }
+  nav.toc a:hover { text-decoration: underline; }
+
+  section { margin-bottom: 40px; }
+  h2 {
+    font-size: 21px;
+    margin: 0 0 6px;
+    padding-bottom: 10px;
+    border-bottom: 2px solid var(--border);
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+  }
+  h2 .num { color: var(--primary); font-variant-numeric: tabular-nums; }
+  h2 { text-wrap: balance; }
+  h3 { font-size: 16px; margin: 24px 0 8px; color: var(--text); }
+  h4 { font-size: 14px; margin: 18px 0 6px; color: var(--text-dim); text-transform: uppercase; letter-spacing: 0.04em; }
+  p { margin: 8px 0; color: var(--text); max-width: 72ch; }
+  .card p, .card li { max-width: 68ch; }
+  .lead { color: var(--text-dim); font-size: 16.5px; max-width: 68ch; }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px 22px;
+    box-shadow: var(--shadow);
+    margin: 14px 0;
+  }
+
+  code {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    padding: 1px 6px;
+    border-radius: 5px;
+    font-family: "SF Mono", Menlo, Consolas, monospace;
+    font-size: 0.88em;
+  }
+  pre {
+    background: var(--code-bg);
+    color: var(--code-text);
+    padding: 16px 18px;
+    border-radius: 10px;
+    overflow-x: auto;
+    font-family: "SF Mono", Menlo, Consolas, monospace;
+    font-size: 13px;
+    line-height: 1.55;
+    margin: 10px 0;
+  }
+  pre code { background: none; border: none; padding: 0; color: inherit; }
+  .file-path { color: var(--text-dim); font-size: 12.5px; margin: -4px 0 10px; }
+
+  table { width: 100%; border-collapse: collapse; margin: 10px 0; font-size: 14px; }
+  th, td { text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  th { color: var(--text-dim); font-weight: 600; font-size: 12.5px; text-transform: uppercase; letter-spacing: 0.03em; }
+  tr:last-child td { border-bottom: none; }
+  .table-scroll { overflow-x: auto; }
+
+  .pill {
+    display: inline-block; font-size: 12px; font-weight: 700; padding: 2px 9px;
+    border-radius: 999px; letter-spacing: 0.02em;
+  }
+  .pill.ok { background: var(--ok-bg); color: var(--ok); }
+  .pill.warn { background: var(--warn-bg); color: var(--warn); }
+  .pill.danger { background: var(--danger-bg); color: var(--danger); }
+  .pill.info { background: var(--primary-dim); color: var(--primary); }
+
+  .quirk {
+    border-left: 3px solid var(--warn);
+    background: var(--warn-bg);
+    padding: 12px 16px;
+    border-radius: 0 8px 8px 0;
+    margin: 12px 0;
+  }
+  .quirk .label { font-weight: 700; color: var(--warn); font-size: 12.5px; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 4px; }
+
+  .note {
+    border-left: 3px solid var(--primary);
+    background: var(--primary-dim);
+    padding: 12px 16px;
+    border-radius: 0 8px 8px 0;
+    margin: 12px 0;
+  }
+  .note .label { font-weight: 700; color: var(--primary); font-size: 12.5px; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 4px; }
+
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media (max-width: 720px) { .grid2 { grid-template-columns: 1fr; } nav.toc ol { columns: 1; } }
+
+  .flow {
+    display: flex; flex-direction: column; gap: 0;
+    font-family: "SF Mono", Menlo, Consolas, monospace;
+    font-size: 13px;
+  }
+  .flow .step {
+    display: flex; align-items: flex-start; gap: 14px;
+    padding: 10px 0;
+    border-bottom: 1px dashed var(--border);
+  }
+  .flow .step:last-child { border-bottom: none; }
+  .flow .idx {
+    flex: none; width: 26px; height: 26px; border-radius: 50%;
+    background: var(--primary); color: #fff; display: flex; align-items: center; justify-content: center;
+    font-weight: 700; font-size: 12px;
+  }
+  .flow .body { color: var(--text); }
+  .flow .body b { color: var(--primary); }
+  .flow .sub { color: var(--text-dim); font-size: 12px; margin-top: 2px; }
+
+  footer {
+    margin-top: 48px; padding-top: 20px; border-top: 1px solid var(--border);
+    color: var(--text-dim); font-size: 12.5px;
+  }
+  a { color: var(--primary); }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hero">
+    <div class="kicker">PDS App — Client Documentation</div>
+    <h1>Authentication, Session, Token &amp; Permission Handling</h1>
+    <p>How the Flutter client logs a user in, keeps them signed in, refreshes tokens transparently, and decides what they're allowed to see and do — end to end, backend contract included.</p>
+    <div class="badges">
+      <span class="badge">flutter_bloc</span>
+      <span class="badge">flutter_secure_storage</span>
+      <span class="badge">JWT (client-decoded)</span>
+      <span class="badge">go_router</span>
+      <span class="badge">Backend-permission-driven UI</span>
+    </div>
+  </header>
+
+  <nav class="toc">
+    <h2>Contents</h2>
+    <ol>
+      <li><a href="#overview">Overview</a></li>
+      <li><a href="#login">Login &amp; device binding</a></li>
+      <li><a href="#authbloc">AuthBloc — session state machine</a></li>
+      <li><a href="#tokens">Token storage &amp; refresh</a></li>
+      <li><a href="#restore">Cold-start session restore</a></li>
+      <li><a href="#logout">Logout</a></li>
+      <li><a href="#sequence">End-to-end sequence</a></li>
+      <li><a href="#permissions">Permission model</a></li>
+      <li><a href="#gating">Route &amp; widget gating</a></li>
+      <li><a href="#errors">Error taxonomy</a></li>
+      <li><a href="#quirks">Backend quirks reference</a></li>
+      <li><a href="#files">File map</a></li>
+    </ol>
+  </nav>
+
+  <section id="overview">
+    <h2><span class="num">01</span> Overview</h2>
+    <p class="lead">One Flutter app serves both field staff and admins. There is no build-time role split — what a signed-in user can see and do is entirely driven by a <strong>permission profile the backend returns after login</strong>. The client never hardcodes "if admin show X"; it asks the server and renders accordingly.</p>
+    <div class="grid2">
+      <div class="card">
+        <h4>Two backend surfaces, one token</h4>
+        <table>
+          <tr><th>Surface</th><th>Base path</th><th>Used for</th></tr>
+          <tr><td>Mobile</td><td><code>/v1/m</code></td><td>login, attendance, leave, notifications, profile</td></tr>
+          <tr><td>Web/Admin</td><td><code>/v1/w</code></td><td>permission profile, leave approvals, future admin screens</td></tr>
+        </table>
+        <p style="margin-top:10px">A single mobile-issued JWT is accepted by <em>both</em> surfaces — that's what makes "one app" possible.</p>
+      </div>
+      <div class="card">
+        <h4>The four moving parts</h4>
+        <table>
+          <tr><td><span class="pill info">Auth</span></td><td><code>AuthBloc</code> + <code>AuthRepository</code> — login/logout/restore</td></tr>
+          <tr><td><span class="pill info">Tokens</span></td><td><code>TokenStore</code> + <code>AuthInterceptor</code> — storage + silent refresh</td></tr>
+          <tr><td><span class="pill info">Session</span></td><td><code>Session</code> — identity decoded from the JWT, no "whoami" call</td></tr>
+          <tr><td><span class="pill info">Permissions</span></td><td><code>PermissionsCubit</code> + <code>PermissionProfile</code> — what the user can do</td></tr>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section id="login">
+    <h2><span class="num">02</span> Login &amp; device binding</h2>
+    <p><code>POST /v1/m/auth/login</code> is <strong>device-bound</strong>: the backend ties an account to one physical device on its first successful login.</p>
+
+    <div class="card">
+      <div class="file-path">features/auth/data/auth_repository.dart</div>
+      <pre><code>{
+  "username": "...",
+  "password": "...",
+  "phoneNumber": "&lt;SIM number, cleaned to 10 digits&gt;",
+  "buildNumber": "&lt;persistent device id — historical field name&gt;",
+  "applicationVersion": "&lt;pinned '1.0.1', see quirk below&gt;"
+}</code></pre>
+      <table>
+        <tr><th>Field</th><th>Source</th><th>Notes</th></tr>
+        <tr><td><code>phoneNumber</code></td><td><code>DeviceIdentity.simPhoneNumber()</code></td><td>Reads the SIM via <code>sim_card_code</code>, requests the <code>phone</code> permission on Android, caches the cleaned number in prefs — <strong>device-scoped, survives logout</strong>.</td></tr>
+        <tr><td><code>buildNumber</code></td><td><code>DeviceIdentity.persistentDeviceId()</code></td><td>Actually the persistent device id (sqlite-backed). Generated once, <strong>must never be regenerated or wiped</strong> — the server's device binding is keyed on it.</td></tr>
+        <tr><td><code>applicationVersion</code></td><td><code>AppEnv.appVersionOverride</code></td><td>Pinned to <code>'1.0.1'</code> — the production min-version gate compares for <em>equality</em>, not "≥". Override with <code>--dart-define=APP_VERSION_OVERRIDE=x.y.z</code>.</td></tr>
+      </table>
+    </div>
+
+    <h3>Response contract</h3>
+    <div class="table-scroll">
+      <table>
+        <tr><th>Response</th><th>Meaning</th></tr>
+        <tr><td><span class="pill ok">200</span> + <code>{accessToken, refreshToken}</code></td><td>Success — tokens saved, <code>Session.fromJwt()</code> decodes identity.</td></tr>
+        <tr><td><span class="pill danger">200</span> + <code>null</code> body</td><td><strong>Known backend quirk</strong> — wrong password, wrong device, or wrong phone, signaled <em>without</em> a 4xx status. Mapped to <code>NullBodyLoginException</code>. Never treat a bare 200 as success.</td></tr>
+        <tr><td><span class="pill warn">400</span></td><td>App version below the accepted minimum → <code>ValidationException</code> with the server's message.</td></tr>
+      </table>
+    </div>
+
+    <div class="quirk">
+      <div class="label">Device binding = the "how many times can I log in" answer</div>
+      A login attempt from an <em>unbound</em> device/SIM combo doesn't 401 — it silently returns 200+null. Effectively: one account is authenticatable from exactly the one device+SIM pair the backend bound on first login. There's no separate concurrent-session counter on the client; this device/phone check <em>is</em> the enforcement.
+    </div>
+
+    <h3>Multi-tenant safety net</h3>
+    <p>After a successful login, <code>_wipeOnIdentitySwitch(session)</code> compares the new session's <code>identityKey</code> (<code>tenantId::username</code>) against the last one cached in prefs. If a <strong>different</strong> user/tenant logs in on this device, the local sqlite attendance-history cache is wiped — so tenant A's cached records never leak under tenant B's session.</p>
+  </section>
+
+  <section id="authbloc">
+    <h2><span class="num">03</span> AuthBloc — session state machine</h2>
+    <p>The single owner of session lifecycle. Nothing in the app navigates imperatively on login/logout — screens only dispatch events; the router's redirect reacts to state changes and moves the user automatically.</p>
+    <div class="card">
+      <div class="file-path">features/auth/bloc/auth_bloc.dart</div>
+      <table>
+        <tr><th>Event</th><th>→ State transitions</th></tr>
+        <tr><td><code>AuthAppStarted</code> <span class="pill info">splash</span></td><td><code>AuthAuthenticated(session)</code> or <code>AuthUnauthenticated()</code></td></tr>
+        <tr><td><code>AuthLoginRequested</code></td><td><code>AuthAuthenticating()</code> → <code>AuthAuthenticated(session)</code> or <code>AuthUnauthenticated(message)</code></td></tr>
+        <tr><td><code>AuthLogoutRequested</code></td><td><code>AuthUnauthenticated()</code></td></tr>
+        <tr><td><code>AuthSessionInvalidated</code> <span class="pill warn">fired by the refresh interceptor, not a screen</span></td><td><code>AuthUnauthenticated("Your session expired. Please log in again.")</code></td></tr>
+      </table>
+      <p style="margin-top:10px"><code>AuthUnknown</code> is the initial state while <code>restoreSession()</code> resolves — the router holds on the splash screen. <code>AuthAuthenticating</code> is deliberately <em>not</em> treated as authenticated by the router, otherwise a mid-submit dashboard flash-and-bounce clears the login form.</p>
+    </div>
+  </section>
+
+  <section id="tokens">
+    <h2><span class="num">04</span> Token storage &amp; refresh</h2>
+
+    <h3>Storage — <code>TokenStore</code></h3>
+    <div class="card">
+      <div class="file-path">core/storage/token_store.dart</div>
+      <p>Single source of truth for both tokens, backed by <code>flutter_secure_storage</code> (Keychain / Keystore — <strong>never</strong> SharedPreferences).</p>
+      <pre><code>TokenStore.instance.accessToken()   // read, null on missing/corrupt (never throws)
+TokenStore.instance.refreshToken()
+TokenStore.instance.save(access: ..., refresh: ...)
+TokenStore.instance.clear()</code></pre>
+      <p>A corrupt secure-storage read is swallowed and treated as "no token" — forces a clean re-login instead of crashing. Two legacy SharedPreferences-based <code>TokenStorage</code> classes still exist purely as shims delegating here, kept only so untouched legacy code compiles.</p>
+    </div>
+
+    <h3>Identity — <code>Session</code></h3>
+    <div class="card">
+      <div class="file-path">core/session/session.dart</div>
+      <p>The client <strong>never calls a "who am I" endpoint</strong> — it decodes the JWT locally with <code>jwt_decoder</code>:</p>
+      <pre><code>Session.fromJwt(accessToken) → {
+  username, role, tenantId, userId?, name?, expiresAt, isMockAllowed
+}</code></pre>
+      <p>Claim reading is defensive against naming drift — <code>role</code> is read from <code>role</code>, <code>roles</code>, or <code>roleName</code>, whichever is present; <code>tenantId</code> from <code>tenantId</code> or the legacy <code>tennentId</code> typo. <code>identityKey</code> (<code>tenantId::username</code>) exists purely to detect a user/tenant switch on-device — the <strong>server</strong> remains the real source of truth for tenant scoping on every request.</p>
+    </div>
+
+    <h3>Request signing &amp; silent refresh — <code>AuthInterceptor</code></h3>
+    <div class="card">
+      <div class="file-path">core/network/auth_interceptor.dart</div>
+      <p>Every request gets <code>Authorization: Bearer &lt;accessToken&gt;</code> attached in <code>onRequest</code>. All refresh logic lives in <code>onError</code>, triggered on a <code>401</code>:</p>
+      <div class="flow">
+        <div class="step">
+          <div class="idx">1</div>
+          <div class="body">Is this the <b>login call itself</b>, or already retried once? <span class="sub">→ give up, propagate the original error.</span></div>
+        </div>
+        <div class="step">
+          <div class="idx">2</div>
+          <div class="body">Otherwise, kick off a <b>single-flight refresh</b> <span class="sub">concurrent 401s from parallel requests share ONE refresh call via a <code>Completer</code> — not one refresh per failed request.</span></div>
+        </div>
+        <div class="step">
+          <div class="idx">3</div>
+          <div class="body"><b>POST <code>{refreshToken}</code></b> to <code>/v1/m/auth/login</code> <span class="sub">there is NO dedicated <code>/auth/refresh</code> endpoint on this backend — the login endpoint doubles as refresh when only a refresh token is sent.</span></div>
+        </div>
+        <div class="step">
+          <div class="idx">4a</div>
+          <div class="body"><span class="pill ok">200</span> + tokens → save new tokens, <b>retry the original request once</b> with the new Bearer header, resolve transparently. <span class="sub">The caller never sees the 401.</span></div>
+        </div>
+        <div class="step">
+          <div class="idx">4b</div>
+          <div class="body"><span class="pill danger">200</span> + null/invalid body, or a server error response → <b>definitive rejection</b> → <code>onSessionInvalid()</code> → <code>AuthBloc.add(AuthSessionInvalidated())</code>.</div>
+        </div>
+        <div class="step">
+          <div class="idx">4c</div>
+          <div class="body"><span class="pill warn">No response</span> (network failure) → session is <b>NOT</b> invalidated. <span class="sub">Offline is not the same as expired — the original error just propagates so the UI can show "no connection."</span></div>
+        </div>
+      </div>
+      <p style="margin-top:12px">This is the one piece of logic that turns "a request came back 401" into "the user gets bounced to the login screen" — from <strong>anywhere</strong> in the app, without any screen knowing about tokens at all.</p>
+    </div>
+  </section>
+
+  <section id="restore">
+    <h2><span class="num">05</span> Cold-start session restore</h2>
+    <p><code>AuthAppStarted</code> (fired once from the splash screen) calls <code>AuthRepository.restoreSession()</code>:</p>
+    <div class="flow">
+      <div class="step"><div class="idx">1</div><div class="body">No access token stored → <code>null</code> → login screen.</div></div>
+      <div class="step"><div class="idx">2</div><div class="body">Access token present but <b>expired</b> and no refresh token → treated as logged out now <span class="sub">(avoids a guaranteed-to-fail first request)</span>.</div></div>
+      <div class="step"><div class="idx">3</div><div class="body">Access token present (expired or not) and a refresh token exists → return the decoded <code>Session</code> optimistically. <span class="sub">If truly expired, the first API call's 401 triggers the refresh flow.</span></div></div>
+      <div class="step"><div class="idx">4</div><div class="body">Undecodable token (corrupt JWT) → clear storage, return <code>null</code>.</div></div>
+    </div>
+  </section>
+
+  <section id="logout">
+    <h2><span class="num">06</span> Logout</h2>
+    <div class="flow">
+      <div class="step"><div class="idx">1</div><div class="body">Best-effort <b>FCM unregister</b> <span class="sub">needs the still-valid Bearer token, so it runs first.</span></div></div>
+      <div class="step"><div class="idx">2</div><div class="body">Best-effort <code>POST /v1/m/session/logout</code> <span class="sub">flips <code>isOnline</code>/<code>isLoggedIn</code>=false server-side. Deliberately NOT <code>/auth/logout</code> — <code>JwtAuthFilter</code> skips the entire <code>/v1/m/auth/**</code> prefix, so a logout call under <code>/auth/</code> would never see the caller's identity.</span></div></div>
+      <div class="step"><div class="idx">3</div><div class="body"><code>wipeLocalSession()</code>: <code>TokenStore.clear()</code> + drop cached <code>android_id</code> <span class="sub">the persistent device id and cached SIM number are DELIBERATELY kept — device-scoped, must survive logout so the device-binding still works next login.</span></div></div>
+    </div>
+    <div class="note">
+      <div class="label">Actual vs. server-side logout</div>
+      The JWT itself stays valid until natural expiry either way — the local wipe is the real, reliable "logout" from the client's point of view. The server call is best-effort bookkeeping only.
+    </div>
+  </section>
+
+  <section id="sequence">
+    <h2><span class="num">07</span> End-to-end sequence</h2>
+    <div class="card">
+      <pre><code> User            LoginPage           AuthBloc            AuthRepository            Backend
+  │ submit           │                   │                     │                       │
+  │─────────────────▶│  AuthLoginRequested                     │                       │
+  │                  │──────────────────▶│                     │                       │
+  │                  │      AuthAuthenticating                 │                       │
+  │                  │◀──────────────────│                     │                       │
+  │                  │                   │  login(u, p)        │                       │
+  │                  │                   │────────────────────▶│  POST /v1/m/auth/login│
+  │                  │                   │                     │──────────────────────▶│
+  │                  │                   │                     │  200 {access, refresh}│
+  │                  │                   │                     │◀──────────────────────│
+  │                  │                   │                     │  TokenStore.save(...)  │
+  │                  │                   │                     │  Session.fromJwt(...)  │
+  │                  │                   │  Session            │                       │
+  │                  │                   │◀────────────────────│                       │
+  │                  │     AuthAuthenticated(session)          │                       │
+  │                  │◀──────────────────│                     │                       │
+  │            router redirect fires (refreshListenable) → /dashboard                   │
+  │                                                                                     │
+  │  ... time passes, access token expires ...                                         │
+  │                                                                                     │
+  │        any authenticated screen makes a request                                    │
+  │                  GET /v1/m/... (expired Bearer) ─────────────────────────────▶ 401  │
+  │                  AuthInterceptor.onError → single-flight refresh                    │
+  │                  POST {refreshToken} → /v1/m/auth/login                             │
+  │                    200+tokens → retry original request transparently,               │
+  │                                 screen never sees the 401                           │
+  │                    rejected   → onSessionInvalid() → AuthSessionInvalidated         │
+  │                                 → AuthBloc emits AuthUnauthenticated("expired")      │
+  │            router redirect fires → back to /login, message shown                    │</code></pre>
+    </div>
+  </section>
+
+  <section id="permissions">
+    <h2><span class="num">08</span> Permission model</h2>
+
+    <h3>The profile — <code>PermissionProfile</code></h3>
+    <div class="card">
+      <div class="file-path">features/permissions/models/permission_profile.dart</div>
+      <p><code>GET /v1/w/role-configs/my-permissions</code> returns the caller's resolved grants. 10 permission <strong>objects</strong>, each with 4 possible CRUD <strong>actions</strong>:</p>
+      <pre><code>enum PermObject { attendance, user, leave, holiday, region, project,
+                   module, roleConfig, userPermission, notificationAdmin }
+enum PermAction { create, read, update, delete }
+
+profile.can(PermObject.leave, PermAction.update)   // the fundamental check</code></pre>
+      <table>
+        <tr><th>Helper</th><th>Meaning</th></tr>
+        <tr><td><code>canApproveLeave</code></td><td><code>can(leave, update)</code></td></tr>
+        <tr><td><code>canViewAllAttendance</code></td><td><code>can(attendance, read)</code></td></tr>
+        <tr><td><code>hasAuthority('REGION_CREATE')</code></td><td>Splits on the last <code>_</code>, maps the tail to a <code>PermAction</code> — for parity with the backend's own <code>hasAuthority(...)</code> naming; used by config-driven screens without a typed constant yet.</td></tr>
+      </table>
+      <p style="margin-top:10px"><strong>Unknown</strong> <code>objectName</code>s from the server are preserved in the raw grants map (forward compatible with new backend permission objects) but always resolve to "no access" through <code>can()</code> until the app adds a typed case.</p>
+    </div>
+
+    <h3>Loading &amp; caching — <code>PermissionsCubit</code></h3>
+    <div class="card">
+      <div class="file-path">features/permissions/cubit/permissions_cubit.dart</div>
+      <ul>
+        <li><strong>Memory-only</strong> — never persisted to disk. Cheap to refetch, tenant/user-scoped, so persisting it would be one more place for stale data to leak across a user switch.</li>
+        <li><code>load({force})</code> skips the fetch if a loaded, non-stale profile exists — <strong>10-minute staleness window</strong>, matching how fast the backend's own authority cache can change.</li>
+        <li><code>refreshIfStale()</code> runs from the app's lifecycle observer on every resume.</li>
+      </ul>
+      <div class="quirk">
+        <div class="label">Degrade policy on fetch failure</div>
+        With no cached profile, the user <strong>stays authenticated</strong> but only sees the "self-service floor" — destinations requiring <code>authenticated()</code> only. Anything gated by a specific authority stays hidden until a profile successfully loads. This favors "show less" over "show something possibly wrong" or "log the user out because a network call failed."
+      </div>
+    </div>
+  </section>
+
+  <section id="gating">
+    <h2><span class="num">09</span> Route &amp; widget gating</h2>
+
+    <h3>One declaration drives both the router and the menu</h3>
+    <div class="card">
+      <pre><code>RouteRequirement (app/router/route_requirement.dart)
+  .public()                    — splash/login only
+  .authenticated()             — any valid session
+  .authority(object, action)   — session + a specific backend grant
+
+DestinationRegistry (app/navigation/destination_registry.dart)
+  — the ONE list of every place the app can navigate: id, title, icon, route,
+    NavSection, RouteRequirement, showInDrawer, showInQuickActions</code></pre>
+      <p>Because <code>RouteRequirement</code> is attached to the <em>same</em> destination entry the drawer menu and the router redirect both read from, a route can never be reachable in the router but hidden in the drawer, or vice versa. A debug-mode assert walks every declared route and throws if a non-public route has no matching registry entry — a screen literally cannot be added without declaring its access requirement.</p>
+    </div>
+
+    <h3>Redirect logic</h3>
+    <div class="card">
+      <pre><code>AuthUnknown              → force to /splash (session restore still resolving)
+not AuthAuthenticated    → force to /login, remembering the target as ?from=...
+                            (Authenticating is intentionally NOT "authenticated" —
+                             otherwise the dashboard flashes in and back out)
+authenticated + on
+splash/login/forbidden   → bounce to ?from=... if present, else /dashboard
+authenticated + target
+requires an authority    → profile LOADED and fails the check → /forbidden
+                            profile not loaded yet → let the page render;
+                            its own PermissionGate shows a fallback instead
+                            (avoids redirect-flapping while permissions are in flight)</code></pre>
+    </div>
+
+    <h3>In-widget gating — <code>PermissionGate</code> / <code>PermissionBuilder</code></h3>
+    <div class="card">
+      <div class="file-path">features/permissions/widgets/permission_gate.dart</div>
+      <p>For UI <em>inside</em> an already-reachable screen (e.g. hiding Approve/Reject buttons for a user who can see the list but can't act on it):</p>
+      <pre><code>PermissionGate(
+  object: PermObject.leave,
+  action: PermAction.update,
+  mode: GateMode.hide,   // hide (default) | disable | placeholder
+  child: ApproveButton(),
+)</code></pre>
+      <table>
+        <tr><th>Mode</th><th>Behavior</th></tr>
+        <tr><td><code>hide</code></td><td>Widget removed from the tree when not permitted.</td></tr>
+        <tr><td><code>disable</code></td><td>Stays visible, greyed out (40% opacity) and non-interactive.</td></tr>
+        <tr><td><code>placeholder</code></td><td>Shows a <code>fallback</code> widget (or nothing) instead.</td></tr>
+      </table>
+      <p style="margin-top:10px">While the profile is still loading and nothing is cached, the gate resolves <strong>closed</strong> — an admin control never flashes for a user who turns out not to have it.</p>
+    </div>
+  </section>
+
+  <section id="errors">
+    <h2><span class="num">10</span> Error taxonomy</h2>
+    <p>Repositories catch <code>DioException</code> and re-throw exactly one of these — <strong>nothing above the repository layer ever inspects a <code>DioException</code> or a raw response body</strong>.</p>
+    <div class="card">
+      <div class="table-scroll">
+        <table>
+          <tr><th>Exception</th><th>Cause</th></tr>
+          <tr><td><code>NetworkException</code></td><td>Timeout / no connectivity — never treated as an auth failure.</td></tr>
+          <tr><td><code>UnauthorizedException</code></td><td>401 surviving a refresh attempt.</td></tr>
+          <tr><td><code>ForbiddenException(confident)</code></td><td>403, or the "500-means-maybe-403" quirk below.</td></tr>
+          <tr><td><code>ValidationException</code></td><td>400 (including the login min-version rejection).</td></tr>
+          <tr><td><code>NotFoundException</code></td><td>404 — often mapped to an empty list/null by the repository instead of surfacing, since several list endpoints 404 on "no rows."</td></tr>
+          <tr><td><code>UnprocessableException</code></td><td>422.</td></tr>
+          <tr><td><code>ServerException</code></td><td>Genuine 5xx.</td></tr>
+          <tr><td><code>NullBodyLoginException</code></td><td>The login-specific 200+null-body quirk.</td></tr>
+        </table>
+      </div>
+    </div>
+
+    <h3>The 500-means-maybe-403 quirk</h3>
+    <div class="card">
+      <p>The backend's <code>@PreAuthorize</code> denials sometimes fall through its global exception handler and come back as a generic <code>500 "An unexpected error occurred"</code> instead of a proper <code>403</code>. Repositories mark permission-guarded calls with <code>authzOptions()</code>:</p>
+      <pre><code>Options authzOptions({Options? base}) =>
+    (base ?? Options()).copyWith(extra: {...?base?.extra, 'authz': true});</code></pre>
+      <p><code>mapDioError()</code> then remaps a 500 on an <code>authz</code>-flagged request with exactly the generic message to <code>ForbiddenException(confident: false)</code> — "probably no permission, but not 100% sure it wasn't a real server error." Callers receiving a <code>confident: false</code> <code>ForbiddenException</code> typically also trigger <code>PermissionsCubit.load(force: true)</code> to reconcile the cached profile against reality.</p>
+    </div>
+  </section>
+
+  <section id="quirks">
+    <h2><span class="num">11</span> Backend quirks reference</h2>
+    <div class="card">
+      <div class="table-scroll">
+        <table>
+          <tr><th>Quirk</th><th>Where handled</th></tr>
+          <tr><td>Mobile login returns 200 + null body on wrong password/device/phone</td><td><code>AuthRepository.login()</code></td></tr>
+          <tr><td>No dedicated mobile refresh endpoint — POST <code>{refreshToken}</code> to <code>/v1/m/auth/login</code></td><td><code>AuthInterceptor._performRefresh()</code></td></tr>
+          <tr><td><code>@PreAuthorize</code> denial surfaces as 500 "An unexpected error occurred"</td><td><code>error_mapper.dart</code> + <code>authzOptions()</code></td></tr>
+          <tr><td>Several "empty result" endpoints return 404 instead of 200+<code>[]</code></td><td>Each repository maps <code>NotFoundException</code> → <code>[]</code>/<code>null</code></td></tr>
+          <tr><td>Login version gate compares for equality, not "≥"</td><td><code>AppEnv.appVersionOverride</code> pinned to <code>'1.0.1'</code></td></tr>
+          <tr><td>Device binding: one account = one device/SIM pair, silently enforced via 200+null on mismatch</td><td><code>DeviceIdentity</code> + <code>AuthRepository.login()</code></td></tr>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section id="files">
+    <h2><span class="num">12</span> File map</h2>
+    <div class="card">
+      <pre><code>features/auth/
+  data/auth_repository.dart          — talks to the backend
+  bloc/auth_bloc.dart (+event/state) — owns session lifecycle
+  presentation/
+    login_page.dart, splash_page.dart,
+    forbidden_page.dart, change_password_page.dart
+
+core/session/session.dart            — client-side identity decoded from the JWT
+core/device/device_identity.dart     — device-binding fields the login endpoint requires
+core/storage/token_store.dart        — secure token storage
+core/network/auth_interceptor.dart   — Bearer injection + single-flight refresh
+core/network/api_client.dart         — the one Dio instance, m()/w() URL helpers
+core/network/api_exception.dart      — ApiException taxonomy
+core/network/error_mapper.dart       — DioException → ApiException, authz 500→403 quirk
+
+features/permissions/
+  models/permission_profile.dart     — PermObject/PermAction/PermissionProfile
+  cubit/permissions_cubit.dart       — load/staleness/degrade policy
+  data/permission_repository.dart    — GET /v1/w/role-configs/my-permissions
+  widgets/permission_gate.dart       — PermissionGate / PermissionBuilder
+
+app/router/app_router.dart           — single centralized redirect
+app/router/route_requirement.dart    — public()/authenticated()/authority()
+app/navigation/destination_registry.dart — single source of nav truth</code></pre>
+    </div>
+  </section>
+
+  <footer>
+    Generated from the current source of <code>pds_application</code> (verified 2026-07-14). Companion doc: <a href="ARCHITECTURE.md">ARCHITECTURE.md</a> for the full app architecture beyond auth/session/permissions.
+  </footer>
+
+</div>
+</body>
+</html>

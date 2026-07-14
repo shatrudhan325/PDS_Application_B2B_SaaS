@@ -12,6 +12,7 @@
 library;
 
 export '../theme/pds_theme.dart';
+export '../theme/pds_theme_controller.dart';
 export '../theme/pds_tokens.dart';
 export 'pds_alert.dart';
 export 'pds_badge.dart';

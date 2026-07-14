@@ -8,6 +8,7 @@ import 'package:pds_app/Widgets/Notifications/push_notification_service.dart';
 import 'package:pds_app/app/app.dart';
 import 'package:pds_app/app/di.dart';
 import 'package:pds_app/core/storage/legacy_token_migration.dart';
+import 'package:pds_app/core/theme/pds_theme_controller.dart';
 
 const String _newRelicAppToken =
     'AA552c86609826a9005e97b489154cf7d98e6bfd98-NRMA';
@@ -37,6 +38,7 @@ void main() async {
     // One-time: moves tokens from plaintext SharedPreferences into secure
     // storage so an upgrade-in-place keeps the user logged in.
     await LegacyTokenMigration.run();
+    await PdsThemeController.instance.load();
 
     runApp(App(deps: AppDependencies.create()));
   }, (Object error, StackTrace stackTrace) {

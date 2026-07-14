@@ -82,7 +82,7 @@ class _OverviewCard extends StatelessWidget {
           const SizedBox(height: PdsSpacing.xs),
           Text(
             count,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 22,
               fontWeight: FontWeight.w700,
               color: PdsColors.foreground,

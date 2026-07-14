@@ -85,7 +85,7 @@ class _HistoryViewState extends State<_HistoryView> {
         view: CalendarView.month,
         minDate: _firstAllowedDay,
         maxDate: _today,
-        headerStyle: const CalendarHeaderStyle(
+        headerStyle: CalendarHeaderStyle(
           textStyle: PdsType.h4,
         ),
         monthViewSettings: const MonthViewSettings(
@@ -145,11 +145,11 @@ class _HistoryViewState extends State<_HistoryView> {
 
   Widget _selectedDayRecords(AttendanceHistoryState state) {
     if (_selectedDay == null) {
-      return const Center(child: Text('Select a date', style: PdsType.muted));
+      return Center(child: Text('Select a date', style: PdsType.muted));
     }
     final records = state.forDay(_selectedDay!);
     if (records.isEmpty) {
-      return const Center(
+      return Center(
         child: Text('No attendance for this day', style: PdsType.muted),
       );
     }
@@ -179,15 +179,15 @@ class _HistoryViewState extends State<_HistoryView> {
           const SizedBox(height: PdsSpacing.md),
           Row(
             children: [
-              const Icon(Icons.login, size: 16, color: PdsColors.mutedForeground),
+              Icon(Icons.login, size: 16, color: PdsColors.mutedForeground),
               const SizedBox(width: PdsSpacing.xs + 2),
               Text(_formatTime(r.checkInTime), style: PdsType.small),
-              const Padding(
-                padding: EdgeInsets.symmetric(horizontal: PdsSpacing.sm),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: PdsSpacing.sm),
                 child: Icon(Icons.arrow_forward,
                     size: 16, color: PdsColors.mutedForeground),
               ),
-              const Icon(Icons.logout, size: 16, color: PdsColors.mutedForeground),
+              Icon(Icons.logout, size: 16, color: PdsColors.mutedForeground),
               const SizedBox(width: PdsSpacing.xs + 2),
               Text(_formatTime(r.checkOutTime), style: PdsType.small),
               const Spacer(),
@@ -197,7 +197,7 @@ class _HistoryViewState extends State<_HistoryView> {
           const SizedBox(height: PdsSpacing.sm),
           Row(
             children: [
-              const Icon(Icons.location_on,
+              Icon(Icons.location_on,
                   size: 16, color: PdsColors.mutedForeground),
               const SizedBox(width: PdsSpacing.xs + 2),
               Text(r.location, style: PdsType.muted),

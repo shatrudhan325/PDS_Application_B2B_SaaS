@@ -140,6 +140,8 @@ class AuthInterceptor extends Interceptor {
       // original error propagate.
       debugPrint('Token refresh failed: ${e.message}');
       return false;
+    } finally {
+      plain.close(force: true);
     }
   }
 }

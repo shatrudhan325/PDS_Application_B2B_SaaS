@@ -92,7 +92,7 @@ class _LeaveCard extends StatelessWidget {
           const SizedBox(height: PdsSpacing.md),
           Row(
             children: [
-              const Icon(Icons.date_range,
+              Icon(Icons.date_range,
                   size: 16, color: PdsColors.mutedForeground),
               const SizedBox(width: PdsSpacing.xs + 2),
               Text(df.format(leave.startDate), style: PdsType.small),
@@ -107,7 +107,7 @@ class _LeaveCard extends StatelessWidget {
             padding: EdgeInsets.symmetric(vertical: PdsSpacing.md),
             child: Divider(),
           ),
-          const Text('REASON', style: PdsType.overline),
+          Text('REASON', style: PdsType.overline),
           const SizedBox(height: PdsSpacing.xs),
           Text(
             leave.reason.isEmpty ? 'No reason provided' : leave.reason,
@@ -126,13 +126,13 @@ class _LeaveCard extends StatelessWidget {
               ),
               child: Row(
                 children: [
-                  const Icon(Icons.verified_user,
+                  Icon(Icons.verified_user,
                       size: 14, color: PdsColors.success),
                   const SizedBox(width: PdsSpacing.xs + 2),
                   Expanded(
                     child: Text(
                       'Approved by ${leave.approvedBy!.split('@')[0].toUpperCase()}',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 11,
                         fontWeight: FontWeight.w700,
                         color: PdsColors.success,

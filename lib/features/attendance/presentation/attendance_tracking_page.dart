@@ -296,7 +296,7 @@ class _CheckButton extends StatelessWidget {
             height: 50,
             child: Center(
               child: sending
-                  ? const SizedBox(
+                  ? SizedBox(
                       height: 20,
                       width: 20,
                       child: CircularProgressIndicator(

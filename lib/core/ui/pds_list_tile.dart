@@ -10,7 +10,7 @@ class PdsListTile extends StatelessWidget {
     required this.title,
     this.subtitle,
     this.icon,
-    this.iconColor = PdsColors.mutedForeground,
+    this.iconColor,
     this.trailing,
     this.onTap,
     this.selected = false,
@@ -20,7 +20,7 @@ class PdsListTile extends StatelessWidget {
   final String title;
   final String? subtitle;
   final IconData? icon;
-  final Color iconColor;
+  final Color? iconColor;
   final Widget? trailing;
   final VoidCallback? onTap;
   final bool selected;
@@ -29,7 +29,7 @@ class PdsListTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final fg = destructive ? PdsColors.destructive : PdsColors.foreground;
-    final ic = destructive ? PdsColors.destructive : iconColor;
+    final ic = destructive ? PdsColors.destructive : (iconColor ?? PdsColors.mutedForeground);
 
     return Material(
       color: selected ? PdsColors.accentSoft : Colors.transparent,

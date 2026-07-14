@@ -44,7 +44,7 @@ class PdsBadge extends StatelessWidget {
       PdsBadgeVariant.outline => (
           Colors.transparent,
           PdsColors.foreground,
-          const BorderSide(color: PdsColors.border)
+          BorderSide(color: PdsColors.border)
         ),
       PdsBadgeVariant.destructive => (
           PdsColors.destructiveSoft,
