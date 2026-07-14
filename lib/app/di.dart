@@ -38,7 +38,8 @@ class AppDependencies {
 
     final apiClient = ApiClient(
       AppEnv.current,
-      onSessionInvalid: () => authBloc.add(const AuthSessionInvalidated()),
+      onSessionInvalid: ([message]) =>
+          authBloc.add(AuthSessionInvalidated(message: message)),
     );
 
     final authRepository = AuthRepository(apiClient, DeviceIdentity());

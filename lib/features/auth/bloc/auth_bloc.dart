@@ -67,7 +67,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     // Already logged out (e.g. duplicate invalidation) — nothing to do.
     if (state is AuthUnauthenticated || state is AuthUnknown) return;
     await _repository.wipeLocalSession();
-    emit(const AuthUnauthenticated(
-        message: 'Your session expired. Please log in again.'));
+    emit(AuthUnauthenticated(
+        message: event.message ?? 'Your session expired. Please log in again.'));
   }
 }

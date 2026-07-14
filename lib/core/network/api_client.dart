@@ -11,7 +11,7 @@ import 'auth_interceptor.dart';
 /// `options: authzOptions()` so the error mapper can apply the
 /// 500-means-maybe-403 rule.
 class ApiClient {
-  ApiClient(this._env, {required void Function() onSessionInvalid})
+  ApiClient(this._env, {required void Function([String? message]) onSessionInvalid})
       : dio = Dio(
           BaseOptions(
             connectTimeout: const Duration(seconds: 20),

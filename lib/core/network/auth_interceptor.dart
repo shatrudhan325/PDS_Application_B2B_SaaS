@@ -21,7 +21,7 @@ class AuthInterceptor extends Interceptor {
 
   final Dio _dio;
   final AppEnv _env;
-  final void Function() onSessionInvalid;
+  final void Function([String? message]) onSessionInvalid;
 
   Completer<bool>? _refreshCompleter;
 
@@ -41,6 +41,15 @@ class AuthInterceptor extends Interceptor {
   void onError(DioException err, ErrorInterceptorHandler handler) async {
     final requestOptions = err.requestOptions;
     final isLoginCall = requestOptions.path.endsWith('/auth/login');
+
+    // Backend reports the session was ended by a login elsewhere (or
+    // otherwise force-closed) — this is definitive, not a token-expiry
+    // that a refresh could fix. Log out immediately, skip the refresh dance.
+    final forcedLogoutMessage = _forcedLogoutMessage(err.response?.data);
+    if (forcedLogoutMessage != null) {
+      onSessionInvalid(forcedLogoutMessage);
+      return handler.next(err);
+    }
 
     if (err.response?.statusCode != 401 ||
         requestOptions.extra['retried'] == true ||
@@ -76,6 +85,22 @@ class AuthInterceptor extends Interceptor {
     } catch (_) {
       return handler.next(err);
     }
+  }
+
+  /// Returns the backend's message when the response is a forced logout
+  /// (e.g. `{"error": "Unauthorized", "message": "Session ended - logged in
+  /// from another device"}`), null otherwise.
+  String? _forcedLogoutMessage(dynamic data) {
+    if (data is! Map) return null;
+    final error = data['error'];
+    final message = data['message'];
+    if (error != 'Unauthorized' || message is! String) return null;
+    final normalized = message.toLowerCase();
+    if (normalized.contains('another device') ||
+        normalized.contains('session ended')) {
+      return message;
+    }
+    return null;
   }
 
   Future<bool> _refreshSingleFlight() async {
