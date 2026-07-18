@@ -98,7 +98,9 @@ class PersistentDeviceIdService {
   /// Returns a persistent device ID that never changes
   /// across OS updates or restarts.
   static Future<String?> getPersistentDeviceId() async {
-    if (!Platform.isAndroid) return null;
+    // Random app-generated id stored in sqflite — platform-independent, so
+    // iOS uses the exact same mechanism as Android.
+    if (!Platform.isAndroid && !Platform.isIOS) return null;
 
     try {
       final db = await database;

@@ -31,9 +31,20 @@ class NotificationItem extends Equatable {
       referenceType: json['referenceType']?.toString(),
       referenceId: json['referenceId'] as int?,
       read: json['read'] == true,
-      createdAt: DateTime.tryParse(json['createdAt']?.toString() ?? '') ??
-          DateTime.now(),
+      createdAt: _parseCreatedAt(json['createdAt']),
     );
+  }
+
+  /// The backend sends timezone-naive timestamps (no `Z`/offset) that are
+  /// actually UTC. `DateTime.parse` treats a naive string as already-local,
+  /// so without this the UI shows the raw UTC clock digits instead of the
+  /// correct local time.
+  static DateTime _parseCreatedAt(dynamic value) {
+    final raw = value?.toString() ?? '';
+    if (raw.isEmpty) return DateTime.now();
+    final hasOffset = raw.endsWith('Z') || RegExp(r'[+-]\d{2}:?\d{2}$').hasMatch(raw);
+    return DateTime.tryParse(hasOffset ? raw : '${raw}Z')?.toLocal() ??
+        DateTime.now();
   }
 
   NotificationItem copyWith({bool? read}) {

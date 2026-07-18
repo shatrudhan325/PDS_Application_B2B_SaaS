@@ -80,6 +80,14 @@ dependencies:
 
 
 
+# Vendored copy of simple_barcode_scanner 0.3.0 with ONE iOS-only fix:
+# its Swift register() force-unwrapped a nil rootViewController under
+# Flutter's scene-delegate startup and crashed the app at launch on iOS.
+# The android/ and lib/ sources are byte-identical to pub.dev 0.3.0.
+dependency_overrides:
+  simple_barcode_scanner:
+    path: packages/simple_barcode_scanner
+
 dev_dependencies:
   flutter_test:
     sdk: flutter

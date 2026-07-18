@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:permission_handler/permission_handler.dart';
@@ -30,7 +32,9 @@ class _SplashPageState extends State<SplashPage> {
     final statuses = await [
       Permission.locationWhenInUse,
       Permission.camera,
-      Permission.phone,
+      // Phone permission is an Android concept; requesting it on iOS
+      // always reports denied and would lock the app out permanently.
+      if (Platform.isAndroid) Permission.phone,
     ].request();
 
     final allGranted = statuses.values.every((s) => s.isGranted);
@@ -51,8 +55,11 @@ class _SplashPageState extends State<SplashPage> {
             ? PdsEmptyState(
                 icon: Icons.privacy_tip_outlined,
                 title: 'Permissions required',
-                message: 'Location, camera and phone permissions are '
-                    'required to use the app.',
+                message: Platform.isAndroid
+                    ? 'Location, camera and phone permissions are '
+                        'required to use the app.'
+                    : 'Location and camera permissions are '
+                        'required to use the app.',
                 primaryAction: PdsButton(
                   label: 'Open Settings',
                   onPressed: openAppSettings,

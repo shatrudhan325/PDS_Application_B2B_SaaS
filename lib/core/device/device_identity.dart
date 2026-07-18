@@ -49,14 +49,14 @@ class DeviceIdentity {
       final cached = prefs.getString('sim_phone_number');
       if (cached != null && cached.isNotEmpty) return cached;
 
-      if (!Platform.isAndroid && !Platform.isIOS) return null;
+      // iOS never exposes the SIM phone number to apps (OS restriction, not
+      // a plugin gap) — login sends phoneNumber: null on this platform.
+      if (!Platform.isAndroid) return null;
 
-      if (Platform.isAndroid) {
-        var status = await Permission.phone.status;
-        if (!status.isGranted) {
-          status = await Permission.phone.request();
-          if (!status.isGranted) return null;
-        }
+      var status = await Permission.phone.status;
+      if (!status.isGranted) {
+        status = await Permission.phone.request();
+        if (!status.isGranted) return null;
       }
 
       final bool hasSim = await SimCardManager.hasSimCard;

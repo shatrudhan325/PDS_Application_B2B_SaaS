@@ -7,6 +7,9 @@ import 'package:go_router/go_router.dart';
 import 'package:pds_app/core/network/api_client.dart';
 import 'package:pds_app/core/ui/ui.dart';
 import 'package:pds_app/features/Location_Get&Finde_Mock/attandenceLocation.dart';
+import 'package:pds_app/features/permissions/cubit/permissions_cubit.dart';
+import 'package:pds_app/features/permissions/models/permission_profile.dart';
+import 'package:pds_app/features/permissions/widgets/permission_gate.dart';
 
 import '../bloc/attendance_tracking_cubit.dart';
 import '../data/attendance_repository.dart';
@@ -96,28 +99,38 @@ class _TrackingViewState extends State<_TrackingView> {
         },
         builder: (context, state) {
           final record = state.record;
-          return SingleChildScrollView(
-            padding: PdsSpacing.page,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                _locationCard(),
-                const SizedBox(height: PdsSpacing.lg),
-                _actionCard(context, state),
-                const SizedBox(height: PdsSpacing.xl),
-                const PdsSectionLabel("Today's Log"),
-                const SizedBox(height: PdsSpacing.sm),
-                _logCard(record),
-                const SizedBox(height: PdsSpacing.lg),
-                Center(
-                  child: PdsButton(
-                    label: 'View Past Records',
-                    variant: PdsButtonVariant.link,
-                    onPressed: () =>
-                        context.push('/attendance/history'),
+          // Pull-to-refresh: refetches the permission profile (so a grant
+          // flipped server-side unlocks the button without re-login) and
+          // today's attendance record.
+          return RefreshIndicator(
+            onRefresh: () => Future.wait([
+              context.read<PermissionsCubit>().load(force: true),
+              context.read<AttendanceTrackingCubit>().fetchToday(),
+            ]),
+            child: SingleChildScrollView(
+              physics: const AlwaysScrollableScrollPhysics(),
+              padding: PdsSpacing.page,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  _locationCard(),
+                  const SizedBox(height: PdsSpacing.lg),
+                  _actionCard(context, state),
+                  const SizedBox(height: PdsSpacing.xl),
+                  const PdsSectionLabel("Today's Log"),
+                  const SizedBox(height: PdsSpacing.sm),
+                  _logCard(record),
+                  const SizedBox(height: PdsSpacing.lg),
+                  Center(
+                    child: PdsButton(
+                      label: 'View Past Records',
+                      variant: PdsButtonVariant.link,
+                      onPressed: () =>
+                          context.push('/attendance/history'),
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           );
         },
@@ -176,12 +189,52 @@ class _TrackingViewState extends State<_TrackingView> {
             style: TextStyle(color: Colors.white.withValues(alpha: 0.9)),
           ),
           const SizedBox(height: PdsSpacing.lg),
-          _CheckButton(
-            isCheckedIn: isCheckedIn,
-            sending: state.sending,
-            onCheckIn: () =>
-                context.read<AttendanceTrackingCubit>().checkIn(_lastLocation),
-            onCheckOut: () => _confirmCheckOut(context),
+          // Marking attendance needs ATTENDANCE.create from my-permissions;
+          // read-only roles see the button greyed out with an explanation.
+          PermissionBuilder(
+            builder: (context, profile) {
+              final canMark =
+                  profile?.can(PermObject.attendance, PermAction.create) ??
+                      false;
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  IgnorePointer(
+                    ignoring: !canMark,
+                    child: Opacity(
+                      opacity: canMark ? 1 : 0.4,
+                      child: _CheckButton(
+                        isCheckedIn: isCheckedIn,
+                        sending: state.sending,
+                        onCheckIn: () => context
+                            .read<AttendanceTrackingCubit>()
+                            .checkIn(_lastLocation),
+                        onCheckOut: () => _confirmCheckOut(context),
+                      ),
+                    ),
+                  ),
+                  if (!canMark) ...[
+                    const SizedBox(height: PdsSpacing.sm),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Icon(Icons.lock_outline,
+                            size: 14,
+                            color: Colors.white.withValues(alpha: 0.8)),
+                        const SizedBox(width: PdsSpacing.xs),
+                        Text(
+                          "You don't have permission to mark attendance",
+                          style: TextStyle(
+                            color: Colors.white.withValues(alpha: 0.8),
+                            fontSize: 12,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ],
+              );
+            },
           ),
         ],
       ),

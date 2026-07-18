@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:newrelic_mobile/config.dart';
@@ -31,7 +32,14 @@ void main() async {
 
   runZonedGuarded(() async {
     WidgetsFlutterBinding.ensureInitialized();
-    await PushNotificationService.initFirebase();
+    try {
+      await PushNotificationService.initFirebase();
+    } catch (e) {
+      // iOS can boot before Firebase iOS setup (GoogleService-Info.plist +
+      // APNs) is done — push simply stays off. Android keeps failing loudly.
+      if (!Platform.isIOS) rethrow;
+      debugPrint('Firebase init skipped on iOS: $e');
+    }
     FlutterError.onError = NewrelicMobile.onError;
     await NewrelicMobile.instance.startAgent(config);
 
