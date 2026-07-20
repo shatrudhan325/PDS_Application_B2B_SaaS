@@ -61,6 +61,7 @@ class ObjectGrants extends Equatable {
 class PermissionProfile extends Equatable {
   const PermissionProfile({
     required this.username,
+    required this.name,
     required this.role,
     required this.tenantId,
     required this.scopeType,
@@ -69,6 +70,12 @@ class PermissionProfile extends Equatable {
   });
 
   final String username;
+
+  /// Display name from the backend (e.g. "Prince Kumar") — the JWT often
+  /// lacks a name claim, so this is the preferred source for showing who
+  /// is logged in.
+  final String name;
+
   final String role;
   final String tenantId;
   final String scopeType;
@@ -126,6 +133,7 @@ class PermissionProfile extends Equatable {
     }
     return PermissionProfile(
       username: json['username']?.toString() ?? '',
+      name: json['name']?.toString() ?? '',
       role: json['role']?.toString() ?? '',
       tenantId: json['tenantId']?.toString() ?? '',
       scopeType: json['scopeType']?.toString() ?? '',
@@ -136,5 +144,5 @@ class PermissionProfile extends Equatable {
 
   @override
   List<Object?> get props =>
-      [username, role, tenantId, scopeType, grantsByObjectName, fetchedAt];
+      [username, name, role, tenantId, scopeType, grantsByObjectName, fetchedAt];
 }

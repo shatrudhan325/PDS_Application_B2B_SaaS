@@ -22,13 +22,17 @@ class AppEnv {
   /// not minimum). Once the backend accepts newer versions, drop this pin
   /// (empty value = send the real PackageInfo version), or override per
   /// build: --dart-define=APP_VERSION_OVERRIDE=x.y.z
-  static const String appVersionOverride =
-      String.fromEnvironment('APP_VERSION_OVERRIDE', defaultValue: '1.0.1');
+  static const String appVersionOverride = String.fromEnvironment(
+    'APP_VERSION_OVERRIDE',
+    defaultValue: '1.0.1',
+  );
 
   static const AppEnv current = AppEnv._(
     host: String.fromEnvironment(
       'API_HOST',
-      defaultValue: 'https://pds-app-production.up.railway.app',
+      defaultValue:
+          //'https://pds-app-production.up.railway.app',
+          'https://live.trinetra.co',
     ),
   );
 }

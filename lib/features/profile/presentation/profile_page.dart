@@ -3,16 +3,17 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'package:pds_app/core/ui/ui.dart';
 
+import 'package:pds_app/features/auth/bloc/auth_bloc.dart';
 import 'package:pds_app/features/auth/presentation/change_password_page.dart';
+import 'package:pds_app/features/permissions/cubit/permissions_cubit.dart';
 
 import '../bloc/profile_cubit.dart';
 import '../models/user_profile.dart';
 
-/// Read-only profile — migrated from the legacy GetX screen. Same fields,
-/// decoded from the same JWT claims. Note: in the legacy screen none of the
-/// info tiles (including "Log Out") were tappable — preserved as-is here;
-/// see migration notes for whether Log Out should be wired up. "Change
-/// Password" is new and is wired to POST /v1/m/session/change-password.
+/// Read-only profile — migrated from the legacy GetX screen, decoded from
+/// the same JWT claims. "Change Password" is wired to
+/// POST /v1/m/session/change-password; "Log Out" dispatches
+/// [AuthLogoutRequested] (router redirects to /login on AuthUnauthenticated).
 class ProfilePage extends StatelessWidget {
   const ProfilePage({super.key});
 
@@ -37,6 +38,21 @@ class _ProfileView extends StatelessWidget {
           if (profile == null) {
             return const Center(child: CircularProgressIndicator());
           }
+          // Prefer the display name from my-permissions ("Prince Kumar") —
+          // the JWT usually has no name claim, so the decoded fullName falls
+          // back to the email/username.
+          final permName =
+              context.watch<PermissionsCubit>().state.profile?.name.trim();
+          final displayName = (permName?.isNotEmpty ?? false)
+              ? permName!
+              : profile.fullName;
+          final initials = displayName
+              .split(' ')
+              .where((e) => e.isNotEmpty)
+              .map((e) => e[0])
+              .take(2)
+              .join()
+              .toUpperCase();
           return SingleChildScrollView(
             padding: PdsSpacing.page,
             child: Column(
@@ -45,7 +61,7 @@ class _ProfileView extends StatelessWidget {
                   radius: 44,
                   backgroundColor: PdsColors.accentSoft,
                   child: Text(
-                    profile.initials,
+                    initials,
                     style: TextStyle(
                       fontSize: 30,
                       fontWeight: FontWeight.bold,
@@ -54,24 +70,12 @@ class _ProfileView extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: PdsSpacing.md),
-                Text(profile.fullName, style: PdsType.h3),
+                Text(displayName, style: PdsType.h3),
                 if (profile.role.isNotEmpty) ...[
                   const SizedBox(height: PdsSpacing.xs),
                   Text(profile.role, style: PdsType.muted),
                 ],
                 const SizedBox(height: PdsSpacing.xl),
-                _ProfileInfoTile(
-                  label: 'Mobile Number',
-                  value: profile.mobile,
-                  icon: Icons.phone,
-                ),
-                const SizedBox(height: PdsSpacing.sm),
-                _ProfileInfoTile(
-                  label: 'Email',
-                  value: profile.email,
-                  icon: Icons.email,
-                ),
-                const SizedBox(height: PdsSpacing.sm),
                 _ProfileInfoTile(
                   label: 'Change Password',
                   value: 'Update your account password',
@@ -99,11 +103,16 @@ class _ProfileView extends StatelessWidget {
                   icon: Icons.help_center,
                 ),
                 const SizedBox(height: PdsSpacing.sm),
-                const _ProfileInfoTile(
+                _ProfileInfoTile(
                   label: 'Log Out',
                   value: 'Sign out from account',
                   icon: Icons.logout,
                   isDestructive: true,
+                  // Router redirects to /login when the bloc emits
+                  // AuthUnauthenticated — no navigation needed here.
+                  onTap: () => context
+                      .read<AuthBloc>()
+                      .add(const AuthLogoutRequested()),
                 ),
               ],
             ),

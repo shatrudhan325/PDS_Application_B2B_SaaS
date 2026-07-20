@@ -8,9 +8,16 @@ import '../storage/token_store.dart';
 
 /// Injects the Bearer token and performs single-flight refresh-on-401.
 ///
-/// Refresh contract (backend): there is NO mobile /auth/refresh — a new
-/// token pair is obtained by POSTing {refreshToken} back to
-/// /v1/m/auth/login. Do not change this without a backend change.
+/// Refresh contract (backend, live-verified 2026-07-19): POST {refreshToken}
+/// to /v1/m/auth/refresh → 2xx {accessToken, refreshToken}. A dead refresh
+/// token is rejected with HTTP 203 + {"exception": "Invalid refresh token"}
+/// — 203 is a 2xx, so Dio does NOT throw; rejection must be detected from
+/// the body (missing accessToken), never from the status code alone.
+///
+/// (Do NOT switch refresh back to /auth/login: the login pipeline's
+/// app-version gate runs before refresh-token handling and 400s any body
+/// without applicationVersion, which turned every token expiry into a
+/// forced logout.)
 ///
 /// On a definitive refresh rejection (refresh token missing/rejected by the
 /// server) [onSessionInvalid] fires so the AuthBloc can force logout.
@@ -138,22 +145,29 @@ class AuthInterceptor extends Interceptor {
 
     try {
       final response = await plain.post(
-        '${_env.mobileBase}/auth/login',
+        '${_env.mobileBase}/auth/refresh',
         data: {'refreshToken': refreshToken},
       );
+      print('Token refresh response: ${response.statusCode} ${response.data}');
 
+      // Only 2xx lands here (Dio throws otherwise) — but an invalid
+      // refresh token is ALSO a 2xx (203 + {"exception": ...}), so the
+      // only reliable success signal is the accessToken in the body.
       final data = response.data;
-      if ((response.statusCode == 200 || response.statusCode == 201) &&
-          data is Map) {
-        final newAccess = data['accessToken'] as String?;
-        final newRefresh = data['refreshToken'] as String?;
-        if (newAccess != null && newAccess.isNotEmpty) {
-          await TokenStore.instance
-              .save(access: newAccess, refresh: newRefresh);
+      print('Token refresh body: $data');
+      if (data is Map) {
+        final newAccess = data['accessToken'];
+        final newRefresh = data['refreshToken'];
+        if (newAccess is String && newAccess.isNotEmpty) {
+          await TokenStore.instance.save(
+            access: newAccess,
+            refresh: newRefresh is String ? newRefresh : null,
+          );
           return true;
         }
       }
-      // 200 with null/invalid body = the backend's silent rejection.
+      // 2xx without a token pair = definitive rejection (the 203
+      // invalid-token answer, or a silent null body).
       onSessionInvalid();
       return false;
     } on DioException catch (e) {

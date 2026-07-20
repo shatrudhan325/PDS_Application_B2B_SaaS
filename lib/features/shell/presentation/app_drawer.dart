@@ -123,6 +123,18 @@ class AppDrawer extends StatelessWidget {
     return BlocBuilder<AuthBloc, AuthState>(
       builder: (context, state) {
         final session = state.session;
+        // Prefer the display name from my-permissions ("Prince Kumar") —
+        // the JWT usually has no name claim, so session.name is null and
+        // the header used to show the email instead.
+        final permName = context
+            .watch<PermissionsCubit>()
+            .state
+            .profile
+            ?.name
+            .trim();
+        final displayName = (permName?.isNotEmpty ?? false)
+            ? permName!
+            : session?.name ?? session?.username ?? '';
         return Container(
           width: double.infinity,
           color: PdsColors.primary,
@@ -142,7 +154,7 @@ class AppDrawer extends StatelessWidget {
               ),
               const SizedBox(height: PdsSpacing.md),
               Text(
-                session?.name ?? session?.username ?? '',
+                displayName,
                 style: TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.w600,

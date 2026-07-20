@@ -3,8 +3,7 @@ import 'dart:async';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:get/get.dart';
-import 'package:pds_app/core/apiConfig/config.dart';
-import 'package:pds_app/features/authentication/services/dio_client.dart';
+import 'package:pds_app/core/network/api_client.dart';
 import 'package:pds_app/features/leave/presentation/leave_approval_page.dart';
 import 'package:pds_app/features/leave/presentation/my_leaves_page.dart';
 import 'package:pds_app/features/notifications/bloc/unread_count_cubit.dart';
@@ -25,6 +24,11 @@ Future<void> firebaseMessagingBackgroundHandler(RemoteMessage message) async {
 class PushNotificationService {
   PushNotificationService._();
   static final PushNotificationService instance = PushNotificationService._();
+
+  /// Set once from AppDependencies.create() so token register/unregister
+  /// go through the single app-wide Dio stack (auth + refresh interceptor).
+  ApiClient? _api;
+  void configure(ApiClient api) => _api = api;
 
   StreamSubscription<String>? _tokenRefreshSub;
   StreamSubscription<RemoteMessage>? _foregroundSub;
@@ -95,9 +99,11 @@ class PushNotificationService {
   }
 
   Future<void> _sendToken(String token) async {
+    final api = _api;
+    if (api == null) return;
     try {
-      await DioClient().dio.post(
-        '${ApiConfig.baseUrl}/notifications/token',
+      await api.dio.post(
+        api.m('/notifications/token'),
         data: {'token': token, 'platform': 'ANDROID'},
       );
     } catch (e) {
@@ -112,11 +118,13 @@ class PushNotificationService {
     _tokenRefreshSub?.cancel();
     _foregroundSub?.cancel();
     _openedAppSub?.cancel();
+    final api = _api;
+    if (api == null) return;
     try {
       final token = await FirebaseMessaging.instance.getToken();
       if (token != null) {
-        await DioClient().dio.delete(
-          '${ApiConfig.baseUrl}/notifications/token',
+        await api.dio.delete(
+          api.m('/notifications/token'),
           queryParameters: {'token': token},
         );
       }

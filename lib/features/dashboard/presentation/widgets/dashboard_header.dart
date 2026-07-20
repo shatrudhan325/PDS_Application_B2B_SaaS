@@ -8,6 +8,7 @@ import 'package:intl/intl.dart';
 import 'package:pds_app/core/ui/ui.dart';
 import 'package:pds_app/features/auth/bloc/auth_bloc.dart';
 import 'package:pds_app/features/notifications/bloc/unread_count_cubit.dart';
+import 'package:pds_app/features/permissions/cubit/permissions_cubit.dart';
 import 'package:pds_app/features/notifications/presentation/notifications_page.dart';
 import 'package:pds_app/features/profile/presentation/profile_page.dart';
 
@@ -50,11 +51,17 @@ class _DashboardHeaderState extends State<DashboardHeader> {
   @override
   Widget build(BuildContext context) {
     final session = context.watch<AuthBloc>().state.session;
-    final name = (session?.name?.trim().isNotEmpty ?? false)
-        ? session!.name!.trim()
-        : (session?.username.trim().isNotEmpty ?? false)
-            ? session!.username.trim()
-            : 'Engineer';
+    // Prefer the display name from my-permissions ("Prince Kumar") — the JWT
+    // usually has no name claim, which made this fall back to the email.
+    final profileName =
+        context.watch<PermissionsCubit>().state.profile?.name.trim();
+    final name = (profileName?.isNotEmpty ?? false)
+        ? profileName!
+        : (session?.name?.trim().isNotEmpty ?? false)
+            ? session!.name!.trim()
+            : (session?.username.trim().isNotEmpty ?? false)
+                ? session!.username.trim()
+                : 'Engineer';
     final role = (session?.role.trim().isNotEmpty ?? false)
         ? session!.role.trim()
         : '';

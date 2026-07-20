@@ -23,7 +23,7 @@ class OverviewRow extends StatelessWidget {
             child: BlocBuilder<DashboardStatsCubit, int>(
               builder: (context, count) => _OverviewCard(
                 title: 'Total Attendance',
-                count: '$count',
+                count: '-',
                 icon: Icons.trending_up,
                 iconBg: PdsColors.accentSoft,
                 iconColor: PdsColors.accent,
@@ -74,7 +74,10 @@ class _OverviewCard extends StatelessWidget {
         children: [
           Container(
             padding: const EdgeInsets.all(PdsSpacing.sm),
-            decoration: BoxDecoration(color: iconBg, borderRadius: PdsRadius.mdBr),
+            decoration: BoxDecoration(
+              color: iconBg,
+              borderRadius: PdsRadius.mdBr,
+            ),
             child: Icon(icon, size: 22, color: iconColor),
           ),
           const SizedBox(height: PdsSpacing.md),

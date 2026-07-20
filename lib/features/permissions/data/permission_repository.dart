@@ -24,8 +24,8 @@ class PermissionRepository {
           message: 'Unexpected my-permissions response shape',
         );
       }
-      return PermissionProfile.fromJson(data);
       print('PermissionRepository.fetchMyPermissions: $data');
+      return PermissionProfile.fromJson(data);
     } on DioException catch (e) {
       throw mapDioError(e);
     }

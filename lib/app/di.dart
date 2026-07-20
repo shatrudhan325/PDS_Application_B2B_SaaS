@@ -9,6 +9,7 @@ import 'package:pds_app/features/notifications/bloc/unread_count_cubit.dart';
 import 'package:pds_app/features/notifications/data/notification_repository.dart';
 import 'package:pds_app/features/permissions/cubit/permissions_cubit.dart';
 import 'package:pds_app/features/permissions/data/permission_repository.dart';
+import 'package:pds_app/Widgets/Notifications/push_notification_service.dart';
 
 import 'router/app_router.dart';
 
@@ -41,6 +42,10 @@ class AppDependencies {
       onSessionInvalid: ([message]) =>
           authBloc.add(AuthSessionInvalidated(message: message)),
     );
+
+    // Push token register/unregister runs outside the widget tree; hand it
+    // the shared Dio stack so there is exactly one auth/refresh path.
+    PushNotificationService.instance.configure(apiClient);
 
     final authRepository = AuthRepository(apiClient, DeviceIdentity());
     authBloc = AuthBloc(authRepository);
