@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:geocoding/geocoding.dart';
+import 'package:geolocator/geolocator.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:pds_app/core/network/api_client.dart';
@@ -40,8 +42,11 @@ class _TrackingView extends StatefulWidget {
 }
 
 class _TrackingViewState extends State<_TrackingView> {
-  AttendanceLocationData? _lastLocation;
   Timer? _ticker;
+
+  /// True while re-fetching a fresh GPS fix at button-tap time (separate
+  /// from AttendanceTrackingState.sending, which covers the network call).
+  bool _locating = false;
 
   @override
   void initState() {
@@ -58,7 +63,94 @@ class _TrackingViewState extends State<_TrackingView> {
     super.dispose();
   }
 
+  /// Re-fetches the current position at the moment of the tap — the fix
+  /// captured when the page first loaded may be stale by the time the user
+  /// actually checks in/out. Returns null (and shows a snackbar) on
+  /// permission/service failure.
+  Future<AttendanceLocationData?> _fetchFreshLocation(
+      BuildContext context) async {
+    setState(() => _locating = true);
+    try {
+      final serviceEnabled = await Geolocator.isLocationServiceEnabled();
+      if (!serviceEnabled) throw Exception('Location services are disabled.');
+
+      var permission = await Geolocator.checkPermission();
+      if (permission == LocationPermission.denied) {
+        permission = await Geolocator.requestPermission();
+        if (permission == LocationPermission.denied) {
+          throw Exception('Location permission denied');
+        }
+      }
+      if (permission == LocationPermission.deniedForever) {
+        throw Exception('Location permission permanently denied');
+      }
+
+      final pos = await Geolocator.getCurrentPosition(
+        locationSettings:
+            const LocationSettings(accuracy: LocationAccuracy.high),
+      );
+      final placemarks =
+          await placemarkFromCoordinates(pos.latitude, pos.longitude);
+      final place = placemarks.isNotEmpty ? placemarks.first : null;
+      final addr = place == null
+          ? 'Unknown address'
+          : '${place.street}, ${place.locality}, ${place.country}';
+
+      final loc = AttendanceLocationData(
+        latitude: pos.latitude,
+        longitude: pos.longitude,
+        isMock: pos.isMocked,
+        accuracy: pos.accuracy,
+        address: addr,
+      );
+      return loc;
+    } catch (e) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context)
+          ..hideCurrentSnackBar()
+          ..showSnackBar(SnackBar(
+            content: Text(e.toString().replaceFirst('Exception: ', '')),
+            backgroundColor: PdsColors.destructive,
+          ));
+      }
+      return null;
+    } finally {
+      if (mounted) setState(() => _locating = false);
+    }
+  }
+
+  void _showMockLocationWarning(BuildContext context) {
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(
+        content: const Text(
+          'Mock location detected — turn off fake GPS to mark attendance',
+        ),
+        backgroundColor: PdsColors.destructive,
+      ));
+  }
+
+  Future<void> _handleCheckIn(BuildContext context) async {
+    final loc = await _fetchFreshLocation(context);
+    if (loc == null) return;
+    debugPrint('[CheckIn tapped] isMock=${loc.isMock}');
+    if (loc.isMock) {
+      if (context.mounted) _showMockLocationWarning(context);
+      return;
+    }
+    if (!context.mounted) return;
+    context.read<AttendanceTrackingCubit>().checkIn(loc);
+  }
+
   Future<void> _confirmCheckOut(BuildContext context) async {
+    final loc = await _fetchFreshLocation(context);
+    if (loc == null) return;
+    debugPrint('[CheckOut tapped] isMock=${loc.isMock}');
+    if (loc.isMock) {
+      if (context.mounted) _showMockLocationWarning(context);
+      return;
+    }
+    if (!context.mounted) return;
     final cubit = context.read<AttendanceTrackingCubit>();
     final ok = await showDialog<bool>(
       context: context,
@@ -79,7 +171,7 @@ class _TrackingViewState extends State<_TrackingView> {
         ],
       ),
     );
-    if (ok == true) cubit.checkOut(_lastLocation);
+    if (ok == true) cubit.checkOut(loc);
   }
 
   @override
@@ -92,10 +184,12 @@ class _TrackingViewState extends State<_TrackingView> {
         listener: (context, state) {
           ScaffoldMessenger.of(context)
             ..hideCurrentSnackBar()
-            ..showSnackBar(SnackBar(
-              content: Text(state.notice!),
-              backgroundColor: PdsColors.destructive,
-            ));
+            ..showSnackBar(
+              SnackBar(
+                content: Text(state.notice!),
+                backgroundColor: PdsColors.destructive,
+              ),
+            );
         },
         builder: (context, state) {
           final record = state.record;
@@ -125,8 +219,7 @@ class _TrackingViewState extends State<_TrackingView> {
                     child: PdsButton(
                       label: 'View Past Records',
                       variant: PdsButtonVariant.link,
-                      onPressed: () =>
-                          context.push('/attendance/history'),
+                      onPressed: () => context.push('/attendance/history'),
                     ),
                   ),
                 ],
@@ -149,9 +242,9 @@ class _TrackingViewState extends State<_TrackingView> {
       padding: const EdgeInsets.all(PdsSpacing.xs),
       child: SizedBox(
         height: 200,
-        child: LiveLocationWidgets(
-          onLocationUpdate: (loc) => _lastLocation = loc,
-        ),
+        // Display-only card; the actual check-in/out fix is re-fetched
+        // fresh at button-tap time in _fetchFreshLocation.
+        child: LiveLocationWidgets(onLocationUpdate: (_) {}),
       ),
     );
   }
@@ -166,8 +259,11 @@ class _TrackingViewState extends State<_TrackingView> {
         children: [
           Row(
             children: [
-              Icon(isCheckedIn ? Icons.work_history : Icons.timer_outlined,
-                  color: Colors.white, size: 22),
+              Icon(
+                isCheckedIn ? Icons.work_history : Icons.timer_outlined,
+                color: Colors.white,
+                size: 22,
+              ),
               const SizedBox(width: PdsSpacing.sm),
               Expanded(
                 child: Text(
@@ -191,11 +287,13 @@ class _TrackingViewState extends State<_TrackingView> {
           const SizedBox(height: PdsSpacing.lg),
           // Marking attendance needs ATTENDANCE.create from my-permissions;
           // read-only roles see the button greyed out with an explanation.
+          // A mock/fake GPS fix (Position.isMocked) is checked at tap time
+          // in _handleCheckIn / _confirmCheckOut, not here.
           PermissionBuilder(
             builder: (context, profile) {
               final canMark =
                   profile?.can(PermObject.attendance, PermAction.create) ??
-                      false;
+                  false;
               return Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
@@ -205,10 +303,8 @@ class _TrackingViewState extends State<_TrackingView> {
                       opacity: canMark ? 1 : 0.4,
                       child: _CheckButton(
                         isCheckedIn: isCheckedIn,
-                        sending: state.sending,
-                        onCheckIn: () => context
-                            .read<AttendanceTrackingCubit>()
-                            .checkIn(_lastLocation),
+                        sending: state.sending || _locating,
+                        onCheckIn: () => _handleCheckIn(context),
                         onCheckOut: () => _confirmCheckOut(context),
                       ),
                     ),
@@ -218,9 +314,11 @@ class _TrackingViewState extends State<_TrackingView> {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        Icon(Icons.lock_outline,
-                            size: 14,
-                            color: Colors.white.withValues(alpha: 0.8)),
+                        Icon(
+                          Icons.lock_outline,
+                          size: 14,
+                          color: Colors.white.withValues(alpha: 0.8),
+                        ),
                         const SizedBox(width: PdsSpacing.xs),
                         Text(
                           "You don't have permission to mark attendance",
@@ -298,7 +396,10 @@ class _TrackingViewState extends State<_TrackingView> {
         Container(
           width: 40,
           height: 40,
-          decoration: BoxDecoration(color: iconBg, borderRadius: PdsRadius.mdBr),
+          decoration: BoxDecoration(
+            color: iconBg,
+            borderRadius: PdsRadius.mdBr,
+          ),
           child: Icon(icon, color: iconColor, size: 20),
         ),
         const SizedBox(width: PdsSpacing.md),
@@ -353,7 +454,9 @@ class _CheckButton extends StatelessWidget {
                       height: 20,
                       width: 20,
                       child: CircularProgressIndicator(
-                          strokeWidth: 2, color: PdsColors.primary),
+                        strokeWidth: 2,
+                        color: PdsColors.primary,
+                      ),
                     )
                   : Text(
                       isCheckedIn ? 'CHECK OUT' : 'CHECK IN',

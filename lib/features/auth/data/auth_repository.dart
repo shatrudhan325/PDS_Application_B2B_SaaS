@@ -45,12 +45,11 @@ class AuthRepository {
     };
 
     try {
-      final response = await _api.dio.post(
-        _api.m('/auth/login'),
-        data: body,
-      );
+      final response = await _api.dio.post(_api.m('/auth/login'), data: body);
 
       final data = response.data;
+      print('Login response: ${response.data}');
+      print("token data: ${data['accessToken']}");
       if (data is! Map || data['accessToken'] == null) {
         // Known backend bug: silent failures come back 200 + null body.
         throw const NullBodyLoginException();
